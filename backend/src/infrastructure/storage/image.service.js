@@ -77,7 +77,7 @@ export async function getSeedAssetOrPlaceholder({
       return await processImage(buffer);
     } catch (err) {
       console.warn(
-        `[seed] Không thể xử lý ảnh ${matchedPath}: ${err.message}. Sử dụng ảnh dự phòng.`
+        `[seed] Failed to process image ${matchedPath}: ${err.message}. Falling back to placeholder.`
       );
     }
   }
@@ -152,6 +152,20 @@ export async function processImage(buffer) {
 }
 
 /**
+ * Escape ký tự đặc biệt XML khi dựng chuỗi SVG placeholder (tránh lỗi với '&', '<', '>').
+ * @param {string} value
+ * @returns {string}
+ */
+function escapeXml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+/**
  * Sinh ảnh mẫu WebP có kích thước chuẩn cho seed khi chưa có ảnh thực tế
  * @param {{ title: string, categoryName?: string, bgColor?: string, fgColor?: string }} options
  * @returns {Promise<{ url: string, thumbnailUrl: string }>}
@@ -162,6 +176,8 @@ export async function generatePlaceholderWebp({
   bgColor = '#B4532A',
   fgColor = '#FFFFFF',
 }) {
+  const safeCategory = escapeXml(categoryName.toUpperCase());
+  const safeTitle = escapeXml(title);
   const svg = `
     <svg width="1200" height="900" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -174,10 +190,10 @@ export async function generatePlaceholderWebp({
       <circle cx="600" cy="450" r="300" fill="none" stroke="${fgColor}" stroke-width="4" stroke-opacity="0.2" />
       <circle cx="600" cy="450" r="260" fill="none" stroke="${fgColor}" stroke-width="2" stroke-opacity="0.3" stroke-dasharray="10,15" />
       <text x="600" y="380" font-family="Arial, sans-serif" font-size="36" fill="${fgColor}" opacity="0.8" text-anchor="middle" font-weight="500">
-        ${categoryName.toUpperCase()}
+        ${safeCategory}
       </text>
       <text x="600" y="460" font-family="Arial, sans-serif" font-size="52" fill="${fgColor}" text-anchor="middle" font-weight="bold">
-        ${title}
+        ${safeTitle}
       </text>
       <text x="600" y="530" font-family="Arial, sans-serif" font-size="28" fill="${fgColor}" opacity="0.7" text-anchor="middle">
         Tinh hoa làng nghề truyền thống vCraft
