@@ -31,14 +31,14 @@ async function resolveSeedImage({ existingUrl, assetPath, fallbackTitle, categor
 }
 
 async function main() {
-  console.log('🌱 Bắt đầu nạp dữ liệu mẫu (Seed Data) cho vCraft...');
+  console.log('Starting seed data import for vCraft...');
 
   const passwordHash = await bcrypt.hash('12345678', 10);
 
   // =========================================================================
   // 1. Phân loại sản phẩm (Category - 6 danh mục)
   // =========================================================================
-  console.log('📦 1. Tạo 6 danh mục sản phẩm...');
+  console.log('1. Creating 6 product categories...');
   const categoriesData = [
     {
       name: 'Bình – lọ',
@@ -85,7 +85,7 @@ async function main() {
   // =========================================================================
   // 2. Tài khoản Admin & Buyer
   // =========================================================================
-  console.log('👤 2. Tạo tài khoản Admin và Buyer...');
+  console.log('2. Creating Admin and Buyer accounts...');
 
   // Admin
   const adminUser = await prisma.user.upsert({
@@ -132,7 +132,7 @@ async function main() {
   // =========================================================================
   // 3. Tài khoản Nghệ nhân & Hồ sơ xưởng (8 ACTIVE + 1 PENDING)
   // =========================================================================
-  console.log('🏺 3. Tạo tài khoản nghệ nhân và hồ sơ xưởng...');
+  console.log('3. Creating artisan accounts and workshop profiles...');
 
   const artisanSeedDefs = [
     {
@@ -376,7 +376,7 @@ async function main() {
   // =========================================================================
   // 4. Lô sản xuất & Nhật ký (10 lô: 3 lô 5 mốc đầy đủ, 7 lô ngắn)
   // =========================================================================
-  console.log('🏭 4. Tạo 10 lô sản xuất và nhật ký truy xuất nguồn gốc...');
+  console.log('4. Creating 10 production batches and traceability logs...');
 
   const batchDefs = [
     {
@@ -582,7 +582,7 @@ async function main() {
   // =========================================================================
   // 5. Sản phẩm (48 sản phẩm: 6 sp/hộ x 8 hộ ACTIVE; 12 độc bản, 4 đã ẩn)
   // =========================================================================
-  console.log('🛍️ 5. Tạo 48 sản phẩm mẫu, gán lô và phân loại...');
+  console.log('5. Creating 48 sample products with batches and categories...');
 
   const productTemplates = [
     { name: 'Bình hút lộc men lam vẽ rồng', price: 1850000, cat: 'Bình – lọ', isUnique: true },
@@ -665,7 +665,7 @@ async function main() {
   // =========================================================================
   // 6. Tin tức cộng đồng (6 tin tức đủ 4 danh mục)
   // =========================================================================
-  console.log('📰 6. Tạo 6 tin tức cộng đồng...');
+  console.log('6. Creating 6 community news posts...');
 
   const newsItems = [
     {
@@ -747,7 +747,7 @@ async function main() {
   // =========================================================================
   // 7. Yêu cầu báo giá & Chào giá (Khớp State Machine theo docs/05)
   // =========================================================================
-  console.log('📋 7. Tạo 4 yêu cầu báo giá và chào giá mẫu...');
+  console.log('7. Creating 4 sample quote requests and bids...');
 
   // Xoá hoặc bỏ qua nếu đã có đơn báo giá để đảm bảo tính Idempotent
   const existingQuotesCount = await prisma.quoteRequest.count();
@@ -907,20 +907,20 @@ async function main() {
     });
   }
 
-  console.log('🎉 Nạp dữ liệu mẫu thành công 100%!');
+  console.log('Seed data imported successfully (100%).');
   console.log('---------------------------------------------------------');
-  console.log('📌 Tài khoản Admin: admin@vcraft.vn / 12345678');
-  console.log('📌 Tài khoản Buyer 1: buyer@uet.vnu.edu.vn / 12345678');
-  console.log('📌 Tài khoản Buyer 2: buyer2@uet.vnu.edu.vn / 12345678');
-  console.log('📌 Tài khoản Nghệ nhân 1: gom.minhlong@vcraft.vn / 12345678');
-  console.log('📌 Tài khoản Nghệ nhân 2: gom.huonggiang@vcraft.vn / 12345678');
-  console.log('📌 Tài khoản Chờ duyệt: gom.moi@vcraft.vn / 12345678');
+  console.log('Admin account: admin@vcraft.vn / 12345678');
+  console.log('Buyer 1 account: buyer@uet.vnu.edu.vn / 12345678');
+  console.log('Buyer 2 account: buyer2@uet.vnu.edu.vn / 12345678');
+  console.log('Artisan 1 account: gom.minhlong@vcraft.vn / 12345678');
+  console.log('Artisan 2 account: gom.huonggiang@vcraft.vn / 12345678');
+  console.log('Pending artisan account: gom.moi@vcraft.vn / 12345678');
   console.log('---------------------------------------------------------');
 }
 
 main()
   .catch((e) => {
-    console.error('❌ Lỗi khi chạy seed:', e);
+    console.error('Seed failed:', e);
     process.exit(1);
   })
   .finally(async () => {

@@ -24,7 +24,7 @@ describe('Integration Test: Catalog Public APIs (#23, #24, #26)', () => {
     await prisma.$disconnect();
   });
 
-  it('#23 GET /api/v1/categories trả danh sách phân loại sắp theo tên tăng dần, không phân trang', async () => {
+  it('#23 GET /api/v1/categories returns categories sorted by name asc without pagination', async () => {
     const res = await fetch(`${baseUrl}/api/v1/categories`);
     assert.strictEqual(res.status, 200);
 
@@ -41,7 +41,7 @@ describe('Integration Test: Catalog Public APIs (#23, #24, #26)', () => {
     assert.ok('description' in first);
   });
 
-  it('#24 GET /api/v1/products trả danh sách ProductCard công khai có phân trang mặc định (limit=12)', async () => {
+  it('#24 GET /api/v1/products returns paginated public ProductCard list (default limit=12)', async () => {
     const res = await fetch(`${baseUrl}/api/v1/products`);
     assert.strictEqual(res.status, 200);
 
@@ -70,7 +70,7 @@ describe('Integration Test: Catalog Public APIs (#23, #24, #26)', () => {
     assert.ok(card.thumbnailUrl === null || card.thumbnailUrl.startsWith('/uploads/thumb/'));
   });
 
-  it('#24 GET /api/v1/products lọc được theo categoryId, artisanId, search, isUnique và bỏ qua query rỗng', async () => {
+  it('#24 GET /api/v1/products filters by categoryId, artisanId, search, isUnique and ignores empty query keys', async () => {
     const categoriesRes = await fetch(`${baseUrl}/api/v1/categories`);
     const { data: categories } = await categoriesRes.json();
     const targetCat = categories[0];
@@ -99,7 +99,7 @@ describe('Integration Test: Catalog Public APIs (#23, #24, #26)', () => {
     }
   });
 
-  it('#24 GET /api/v1/products trả 400 khi query không hợp lệ', async () => {
+  it('#24 GET /api/v1/products returns 400 for invalid query params', async () => {
     const res = await fetch(`${baseUrl}/api/v1/products?limit=99&isUnique=yes`);
     assert.strictEqual(res.status, 400);
 
@@ -110,7 +110,7 @@ describe('Integration Test: Catalog Public APIs (#23, #24, #26)', () => {
     assert.ok(body.errors.length >= 2);
   });
 
-  it('#26 GET /api/v1/products/:slug trả chi tiết sản phẩm kèm category, artisan và batch', async () => {
+  it('#26 GET /api/v1/products/:slug returns product detail with category, artisan, and batch', async () => {
     // Trong seed, sản phẩm gắn lô đầy đủ của gom.huonggiang là sp-gom-huong-giang-1 (isActive=true)
     const res = await fetch(`${baseUrl}/api/v1/products/sp-gom-huong-giang-1`);
     assert.strictEqual(res.status, 200);
@@ -125,7 +125,7 @@ describe('Integration Test: Catalog Public APIs (#23, #24, #26)', () => {
     assert.strictEqual(body.data.batch?.batchCode, 'VCRAFT-R3P8T1WY');
   });
 
-  it('#26 GET /api/v1/products/:slug trả 404 với sản phẩm đã ẩn hoặc slug không tồn tại', async () => {
+  it('#26 GET /api/v1/products/:slug returns 404 for hidden product or missing slug', async () => {
     // Trong seed, 4 sản phẩm đầu tiên (sp-gom-minh-long-1..4) có isActive=false
     const hiddenRes = await fetch(`${baseUrl}/api/v1/products/sp-gom-minh-long-1`);
     assert.strictEqual(hiddenRes.status, 404);

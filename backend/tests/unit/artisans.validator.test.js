@@ -6,7 +6,7 @@ import {
 } from '../../src/modules/artisans/artisans.validator.js';
 
 describe('Unit Test: artisans.validator.js (Public Phase 1)', () => {
-  it('gán mặc định page=1, limit=50 cho GET /artisans', () => {
+  it('defaults to page=1 and limit=50 for GET /artisans', () => {
     const result = listArtisansQuerySchema.safeParse({});
     assert.strictEqual(result.success, true);
     assert.deepStrictEqual(result.data, {
@@ -15,7 +15,7 @@ describe('Unit Test: artisans.validator.js (Public Phase 1)', () => {
     });
   });
 
-  it('parse đúng openOnly, search, page và limit hợp lệ', () => {
+  it('parses valid openOnly, search, page, and limit params', () => {
     const result = listArtisansQuerySchema.safeParse({
       openOnly: 'true',
       search: '  men lam  ',
@@ -32,7 +32,7 @@ describe('Unit Test: artisans.validator.js (Public Phase 1)', () => {
     });
   });
 
-  it('chỉ chấp nhận openOnly là "true" hoặc "false"', () => {
+  it('accepts only "true" or "false" for openOnly', () => {
     const validFalse = listArtisansQuerySchema.safeParse({ openOnly: 'false' });
     assert.strictEqual(validFalse.success, true);
     assert.strictEqual(validFalse.data.openOnly, false);
@@ -41,12 +41,12 @@ describe('Unit Test: artisans.validator.js (Public Phase 1)', () => {
     assert.strictEqual(listArtisansQuerySchema.safeParse({ openOnly: 'yes' }).success, false);
   });
 
-  it('từ chối limit > 50 hoặc page < 1', () => {
+  it('rejects limit > 50 or page < 1', () => {
     assert.strictEqual(listArtisansQuerySchema.safeParse({ limit: '51' }).success, false);
     assert.strictEqual(listArtisansQuerySchema.safeParse({ page: '0' }).success, false);
   });
 
-  it('validate slug trong artisanSlugParamsSchema', () => {
+  it('validates slug in artisanSlugParamsSchema', () => {
     assert.strictEqual(
       artisanSlugParamsSchema.safeParse({ slug: 'gom-minh-long' }).success,
       true

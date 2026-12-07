@@ -77,7 +77,7 @@ export async function getSeedAssetOrPlaceholder({
       return await processImage(buffer);
     } catch (err) {
       console.warn(
-        `[seed] Không thể xử lý ảnh ${matchedPath}: ${err.message}. Sử dụng ảnh dự phòng.`
+        `[seed] Failed to process image ${matchedPath}: ${err.message}. Falling back to placeholder.`
       );
     }
   }

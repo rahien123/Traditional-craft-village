@@ -24,7 +24,7 @@ describe('Integration Test: Artisans Public APIs (#20, #21)', () => {
     await prisma.$disconnect();
   });
 
-  it('#20 GET /api/v1/artisans trả danh sách rút gọn chỉ gồm hộ ACTIVE, mặc định limit=50', async () => {
+  it('#20 GET /api/v1/artisans returns compact ACTIVE artisans list with default limit=50', async () => {
     const res = await fetch(`${baseUrl}/api/v1/artisans`);
     assert.strictEqual(res.status, 200);
 
@@ -59,7 +59,7 @@ describe('Integration Test: Artisans Public APIs (#20, #21)', () => {
     assert.strictEqual(first.isOpenForVisit, true);
   });
 
-  it('#20 GET /api/v1/artisans?openOnly=true lọc đúng các xưởng đang mở cửa đón khách', async () => {
+  it('#20 GET /api/v1/artisans?openOnly=true filters workshops open for visit', async () => {
     const res = await fetch(`${baseUrl}/api/v1/artisans?openOnly=true&search=`);
     assert.strictEqual(res.status, 200);
 
@@ -71,7 +71,7 @@ describe('Integration Test: Artisans Public APIs (#20, #21)', () => {
     }
   });
 
-  it('#20 GET /api/v1/artisans?search=... tìm theo cả shopName lẫn craftSpecialty không phân biệt hoa thường', async () => {
+  it('#20 GET /api/v1/artisans?search=... searches both shopName and craftSpecialty case-insensitively', async () => {
     const byNameRes = await fetch(
       `${baseUrl}/api/v1/artisans?search=${encodeURIComponent('minh long')}`
     );
@@ -87,7 +87,7 @@ describe('Integration Test: Artisans Public APIs (#20, #21)', () => {
     assert.ok(byCraftBody.data.some((a) => a.slug === 'gom-huong-giang'));
   });
 
-  it('#20 GET /api/v1/artisans trả 400 khi query sai định dạng', async () => {
+  it('#20 GET /api/v1/artisans returns 400 for invalid query params', async () => {
     const res = await fetch(`${baseUrl}/api/v1/artisans?openOnly=yes&limit=100`);
     assert.strictEqual(res.status, 400);
     const body = await res.json();
@@ -96,7 +96,7 @@ describe('Integration Test: Artisans Public APIs (#20, #21)', () => {
     assert.ok(body.errors.length >= 2);
   });
 
-  it('#21 GET /api/v1/artisans/:slug trả chi tiết hồ sơ xưởng ACTIVE và tối đa 24 sản phẩm isActive', async () => {
+  it('#21 GET /api/v1/artisans/:slug returns full ACTIVE workshop profile and up to 24 active products', async () => {
     const res = await fetch(`${baseUrl}/api/v1/artisans/gom-minh-long`);
     assert.strictEqual(res.status, 200);
 
@@ -120,7 +120,7 @@ describe('Integration Test: Artisans Public APIs (#20, #21)', () => {
     ]);
   });
 
-  it('#21 GET /api/v1/artisans/:slug chặn xưởng PENDING và slug không tồn tại bằng 404 (BR-02)', async () => {
+  it('#21 GET /api/v1/artisans/:slug returns 404 for PENDING workshop or missing slug (BR-02)', async () => {
     const pendingRes = await fetch(`${baseUrl}/api/v1/artisans/gom-khoi-nghiep-thanh-phong`);
     assert.strictEqual(pendingRes.status, 404);
     const pendingBody = await pendingRes.json();
