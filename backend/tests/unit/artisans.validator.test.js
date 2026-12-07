@@ -52,15 +52,9 @@ describe('Unit Test: artisans.validator.js', () => {
   });
 
   it('validates slug in artisanSlugParamsSchema', () => {
-    assert.strictEqual(
-      artisanSlugParamsSchema.safeParse({ slug: 'gom-minh-long' }).success,
-      true
-    );
+    assert.strictEqual(artisanSlugParamsSchema.safeParse({ slug: 'gom-minh-long' }).success, true);
     assert.strictEqual(artisanSlugParamsSchema.safeParse({ slug: '' }).success, false);
-    assert.strictEqual(
-      artisanSlugParamsSchema.safeParse({ slug: 'a'.repeat(121) }).success,
-      false
-    );
+    assert.strictEqual(artisanSlugParamsSchema.safeParse({ slug: 'a'.repeat(121) }).success, false);
   });
 
   it('accepts valid PUT /artisans/me payload including coordinates, gallery, and certificates', () => {
@@ -118,6 +112,48 @@ describe('Unit Test: artisans.validator.js', () => {
     assert.strictEqual(
       updateMyArtisanProfileSchema.safeParse({
         galleryImages: [{ url: VALID_FULL_URL, thumbnailUrl: '/uploads/thumb/other.webp' }],
+      }).success,
+      false
+    );
+  });
+
+  it('enforces coordinate bounds, array limits (20 galleryImages, 10 certificates), and certificate imageUrl format', () => {
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({ latitude: 91, longitude: 105 }).success,
+      false
+    );
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({ latitude: 21, longitude: -181 }).success,
+      false
+    );
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({
+        galleryImages: Array.from({ length: 21 }, () => ({
+          url: VALID_FULL_URL,
+          thumbnailUrl: VALID_THUMB_URL,
+        })),
+      }).success,
+      false
+    );
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({
+        certificates: Array.from({ length: 11 }, (_, i) => ({
+          title: `Chứng nhận ${i + 1}`,
+          issuer: 'Hiệp hội Làng nghề',
+          imageUrl: null,
+        })),
+      }).success,
+      false
+    );
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({
+        certificates: [
+          {
+            title: 'Chứng nhận hợp lệ',
+            issuer: 'Hiệp hội Làng nghề',
+            imageUrl: 'https://external.example.com/cert.webp',
+          },
+        ],
       }).success,
       false
     );

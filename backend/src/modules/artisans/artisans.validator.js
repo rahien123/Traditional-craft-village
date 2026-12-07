@@ -66,11 +66,7 @@ export const listArtisansQuerySchema = z.object({
  * Validate tham số :slug cho GET /artisans/:slug.
  */
 export const artisanSlugParamsSchema = z.object({
-  slug: z
-    .string()
-    .trim()
-    .min(1, 'Slug xưởng không hợp lệ')
-    .max(120, 'Slug xưởng tối đa 120 ký tự'),
+  slug: z.string().trim().min(1, 'Slug xưởng không hợp lệ').max(120, 'Slug xưởng tối đa 120 ký tự'),
 });
 
 /**
@@ -92,21 +88,22 @@ export const updateMyArtisanProfileSchema = z
     address: z.string().trim().max(200, 'Địa chỉ tối đa 200 ký tự').nullish(),
     latitude: z
       .number({ invalid_type_error: 'Vĩ độ phải là số hợp lệ' })
+      .finite('Vĩ độ phải là số hợp lệ')
       .min(-90, 'Vĩ độ phải nằm trong khoảng [-90, 90]')
       .max(90, 'Vĩ độ phải nằm trong khoảng [-90, 90]')
       .nullish(),
     longitude: z
       .number({ invalid_type_error: 'Kinh độ phải là số hợp lệ' })
+      .finite('Kinh độ phải là số hợp lệ')
       .min(-180, 'Kinh độ phải nằm trong khoảng [-180, 180]')
       .max(180, 'Kinh độ phải nằm trong khoảng [-180, 180]')
       .nullish(),
-    isOpenForVisit: z.boolean({ invalid_type_error: 'Trạng thái mở cửa phải là boolean' }).optional(),
+    isOpenForVisit: z
+      .boolean({ invalid_type_error: 'Trạng thái mở cửa phải là boolean' })
+      .optional(),
     openingHours: z.string().trim().max(200, 'Giờ mở cửa tối đa 200 ký tự').nullish(),
     coverImage: fullImageUrlSchema.nullish(),
-    galleryImages: z
-      .array(galleryImageSchema)
-      .max(20, 'Bộ sưu tập xưởng tối đa 20 ảnh')
-      .optional(),
+    galleryImages: z.array(galleryImageSchema).max(20, 'Bộ sưu tập xưởng tối đa 20 ảnh').optional(),
     certificates: z
       .array(certificateSchema)
       .max(10, 'Danh sách chứng nhận tối đa 10 mục')
@@ -114,7 +111,7 @@ export const updateMyArtisanProfileSchema = z
   })
   .strict()
   .superRefine((data, ctx) => {
-    if (Object.keys(data).length === 0) {
+    if (!Object.values(data).some((val) => val !== undefined)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: 'Cần cung cấp ít nhất một trường để cập nhật',

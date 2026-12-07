@@ -253,4 +253,93 @@ describe('Integration Test: Catalog Artisan APIs (#25, #27, #28, #29)', () => {
     const unhideBody = await unhideRes.json();
     assert.strictEqual(unhideBody.data.isActive, true);
   });
+
+  it('handles edge cases: forbidden "me" slug, duplicate slug suffix, foreign batch/missing category on PUT, and missing product ID', async () => {
+    // Name "Me" must NOT generate slug "me" (falls back to "item" / "item-N")
+    const meNameRes = await fetch(`${baseUrl}/api/v1/products`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: authCookie(artisanWriter),
+      },
+      body: JSON.stringify({
+        name: 'Me',
+        categoryId: category.id,
+        price: 100000,
+        images: [VALID_IMAGE],
+      }),
+    });
+    assert.strictEqual(meNameRes.status, 201);
+    const { data: meProd } = await meNameRes.json();
+    createdProductIds.push(meProd.id);
+    assert.notStrictEqual(meProd.slug, 'me');
+    assert.ok(meProd.slug === 'item' || meProd.slug.startsWith('item-'));
+
+    // Duplicate name appends numeric suffix
+    const dupRes = await fetch(`${baseUrl}/api/v1/products`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: authCookie(artisanWriter),
+      },
+      body: JSON.stringify({
+        name: 'Me',
+        categoryId: category.id,
+        price: 110000,
+        images: [VALID_IMAGE],
+      }),
+    });
+    assert.strictEqual(dupRes.status, 201);
+    const { data: dupProd } = await dupRes.json();
+    createdProductIds.push(dupProd.id);
+    assert.notStrictEqual(dupProd.slug, meProd.slug);
+
+    // PUT edge cases: foreign batch -> 404, non-existent category -> 400, empty body -> 400, invalid id -> 400
+    const foreignBatchPut = await fetch(`${baseUrl}/api/v1/products/${meProd.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: authCookie(artisanWriter),
+      },
+      body: JSON.stringify({ batchId: artisan2Batch.id }),
+    });
+    assert.strictEqual(foreignBatchPut.status, 404);
+
+    const badCatPut = await fetch(`${baseUrl}/api/v1/products/${meProd.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: authCookie(artisanWriter),
+      },
+      body: JSON.stringify({ categoryId: 999999 }),
+    });
+    assert.strictEqual(badCatPut.status, 400);
+
+    const emptyPut = await fetch(`${baseUrl}/api/v1/products/${meProd.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: authCookie(artisanWriter),
+      },
+      body: JSON.stringify({}),
+    });
+    assert.strictEqual(emptyPut.status, 400);
+
+    const badIdPut = await fetch(`${baseUrl}/api/v1/products/not-a-number`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: authCookie(artisanWriter),
+      },
+      body: JSON.stringify({ price: 200000 }),
+    });
+    assert.strictEqual(badIdPut.status, 400);
+
+    // DELETE non-existent product -> 404
+    const missingDelete = await fetch(`${baseUrl}/api/v1/products/999999`, {
+      method: 'DELETE',
+      headers: { Cookie: authCookie(artisanWriter) },
+    });
+    assert.strictEqual(missingDelete.status, 404);
+  });
 });

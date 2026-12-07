@@ -1,0 +1,352 @@
+{
+  "info": {
+    "name": "vCraft API — TV2 (Artisans & Catalog #20-#29)",
+    "description": "Postman collection for Member 2 backend modules: artisans (#20-#22) and catalog (#23-#29). Authenticated Artisan endpoints require the httpOnly cookie `vcraft_token` (automatically stored by Postman after calling POST {{baseUrl}}/auth/login).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "artisanSlug", "value": "gom-minh-long" },
+    { "key": "productSlug", "value": "sp-gom-huong-giang-1" },
+    { "key": "productId", "value": "1" },
+    { "key": "categoryId", "value": "1" },
+    { "key": "batchId", "value": "1" },
+    { "key": "sampleFullImage", "value": "/uploads/full/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d.webp" },
+    { "key": "sampleThumbImage", "value": "/uploads/thumb/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d.webp" }
+  ],
+  "item": [
+    {
+      "name": "Artisans (#20 - #22)",
+      "item": [
+        {
+          "name": "#20 GET /artisans (Public — List & Map)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/artisans?openOnly=true&search=&page=1&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["artisans"],
+              "query": [
+                { "key": "openOnly", "value": "true", "disabled": false },
+                { "key": "search", "value": "", "disabled": false },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "50" }
+              ]
+            },
+            "description": "Compact list of ACTIVE workshops for directory and Leaflet map (excludes familyHistory, galleryImages, certificates)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Success response with meta', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "  pm.expect(json.meta).to.have.keys(['page', 'limit', 'total']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#21 GET /artisans/:slug (Public — Detail)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/artisans/{{artisanSlug}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["artisans", "{{artisanSlug}}"]
+            },
+            "description": "Full workshop profile (history, gallery, certificates, verified badge, up to 24 active products). Returns 404 if PENDING/SUSPENDED."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Profile contains verified and products', () => {",
+                  "  const { data } = pm.response.json();",
+                  "  pm.expect(data.verified).to.be.a('boolean');",
+                  "  pm.expect(data.products).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#22 PUT /artisans/me (Artisan — Update Own Profile)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"shopName\": \"Gốm Sứ Minh Long\",\n  \"craftSpecialty\": \"Gốm men lam vẽ tay\",\n  \"openingHours\": \"08:00 - 17:30\",\n  \"isOpenForVisit\": true,\n  \"latitude\": 20.9738,\n  \"longitude\": 105.9115\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/artisans/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["artisans", "me"]
+            },
+            "description": "Update authenticated artisan's workshop profile. Coordinates must be sent in pairs (or both null to clear). Changing shopName does not change slug."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Updated profile returned', () => {",
+                  "  const { success, data } = pm.response.json();",
+                  "  pm.expect(success).to.eql(true);",
+                  "  pm.expect(data).to.have.property('slug');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Catalog (#23 - #29)",
+      "item": [
+        {
+          "name": "#23 GET /categories (Public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["categories"]
+            },
+            "description": "List all product categories sorted by name ascending (unpaginated)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Categories array returned without pagination', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "  pm.expect(json.meta).to.be.undefined;",
+                  "  if (json.data.length > 0) pm.collectionVariables.set('categoryId', json.data[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#24 GET /products (Public — Catalog List)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products?categoryId=&artisanId=&search=&isUnique=&page=1&limit=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                { "key": "categoryId", "value": "" },
+                { "key": "artisanId", "value": "" },
+                { "key": "search", "value": "" },
+                { "key": "isUnique", "value": "" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "12" }
+              ]
+            },
+            "description": "Paginated public ProductCard list (only isActive=true products belonging to ACTIVE workshops)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Paginated ProductCard list returned', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "  pm.expect(json.meta).to.have.keys(['page', 'limit', 'total']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#25 GET /products/me (Artisan — Own Products incl. Hidden)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/me?page=1&limit=12",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "me"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "12" }
+              ]
+            },
+            "description": "List all products owned by the authenticated artisan (including isActive=false) with full editing fields."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Artisan products list returned', () => {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#26 GET /products/:slug (Public — Detail)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productSlug}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "{{productSlug}}"]
+            },
+            "description": "Public product detail with category, artisan, and optional batch traceability info. Returns 404 if hidden or workshop not ACTIVE."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Product detail returned', () => {",
+                  "  const { data } = pm.response.json();",
+                  "  pm.expect(data).to.have.property('category');",
+                  "  pm.expect(data).to.have.property('artisan');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#27 POST /products (Artisan — Create)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bình hút lộc men lam vẽ sen\",\n  \"categoryId\": {{categoryId}},\n  \"price\": 1850000,\n  \"description\": \"Bình gốm vẽ tay thủ công nung 1280 độ C.\",\n  \"images\": [\n    {\n      \"url\": \"{{sampleFullImage}}\",\n      \"thumbnailUrl\": \"{{sampleThumbImage}}\"\n    }\n  ],\n  \"isUnique\": true,\n  \"batchId\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"]
+            },
+            "description": "Create a new product owned by the authenticated artisan. Validates categoryId (400) and batchId ownership (404)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Created product ID saved', () => {",
+                  "  const { data } = pm.response.json();",
+                  "  pm.collectionVariables.set('productId', data.id);",
+                  "  pm.collectionVariables.set('productSlug', data.slug);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#28 PUT /products/:id (Artisan — Update / Unhide / Unlink Batch)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1950000,\n  \"batchId\": null,\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "{{productId}}"]
+            },
+            "description": "Update an owned product (at least 1 field). Renaming preserves slug. Non-owned product returns 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Updated product returned', () => {",
+                  "  const { success, data } = pm.response.json();",
+                  "  pm.expect(success).to.eql(true);",
+                  "  pm.expect(data.id).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#29 DELETE /products/:id (Artisan — Soft Hide)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "{{productId}}"]
+            },
+            "description": "Soft-hide an owned product (sets isActive=false instead of hard delete). Non-owned product returns 404."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Product marked inactive', () => {",
+                  "  const { data } = pm.response.json();",
+                  "  pm.expect(data.isActive).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

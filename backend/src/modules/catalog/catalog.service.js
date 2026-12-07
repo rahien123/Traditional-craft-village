@@ -117,14 +117,7 @@ export async function listCategories() {
  * #24 GET /products
  * Lấy danh sách sản phẩm công khai (isActive = true và xưởng thuộc tài khoản ACTIVE).
  */
-export async function listPublicProducts({
-  artisanId,
-  categoryId,
-  search,
-  isUnique,
-  page,
-  limit,
-}) {
+export async function listPublicProducts({ artisanId, categoryId, search, isUnique, page, limit }) {
   // BR-02: Chỉ hiển thị sản phẩm đang hiện của các hộ đã được duyệt (ACTIVE)
   const where = {
     isActive: true,

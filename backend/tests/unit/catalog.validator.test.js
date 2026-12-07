@@ -71,10 +71,7 @@ describe('Unit Test: catalog.validator.js', () => {
       true
     );
     assert.strictEqual(productSlugParamsSchema.safeParse({ slug: '' }).success, false);
-    assert.strictEqual(
-      productSlugParamsSchema.safeParse({ slug: 'a'.repeat(121) }).success,
-      false
-    );
+    assert.strictEqual(productSlugParamsSchema.safeParse({ slug: 'a'.repeat(121) }).success, false);
   });
 
   it('accepts valid POST /products payload', () => {
@@ -143,8 +140,40 @@ describe('Unit Test: catalog.validator.js', () => {
     assert.strictEqual(updateProductBodySchema.safeParse({}).success, false);
     assert.strictEqual(updateProductBodySchema.safeParse({ batchId: null }).success, true);
     assert.strictEqual(updateProductBodySchema.safeParse({ isActive: true }).success, true);
+    assert.strictEqual(updateProductBodySchema.safeParse({ slug: 'cannot-edit' }).success, false);
+  });
+
+  it('rejects non-integer price, external image URLs, and more than 10 images', () => {
     assert.strictEqual(
-      updateProductBodySchema.safeParse({ slug: 'cannot-edit' }).success,
+      createProductBodySchema.safeParse({
+        name: 'Bình gốm',
+        categoryId: 1,
+        price: 150000.5,
+        images: [VALID_IMAGE],
+      }).success,
+      false
+    );
+    assert.strictEqual(
+      createProductBodySchema.safeParse({
+        name: 'Bình gốm',
+        categoryId: 1,
+        price: 150000,
+        images: Array.from({ length: 11 }, () => VALID_IMAGE),
+      }).success,
+      false
+    );
+    assert.strictEqual(
+      createProductBodySchema.safeParse({
+        name: 'Bình gốm',
+        categoryId: 1,
+        price: 150000,
+        images: [
+          {
+            url: 'https://cdn.example.com/img.webp',
+            thumbnailUrl: 'https://cdn.example.com/img.webp',
+          },
+        ],
+      }).success,
       false
     );
   });

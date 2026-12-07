@@ -6,9 +6,7 @@ const MAX_PRICE_VND = 2_000_000_000;
 
 const productImageSchema = z
   .object({
-    url: z
-      .string()
-      .regex(FULL_IMAGE_URL_REGEX, 'Đường dẫn ảnh phải là ảnh đã tải lên hệ thống'),
+    url: z.string().regex(FULL_IMAGE_URL_REGEX, 'Đường dẫn ảnh phải là ảnh đã tải lên hệ thống'),
     thumbnailUrl: z.string(),
   })
   .strict()
@@ -167,6 +165,6 @@ export const updateProductBodySchema = z
     isActive: z.boolean({ invalid_type_error: 'Trạng thái hiển thị phải là boolean' }).optional(),
   })
   .strict()
-  .refine((data) => Object.keys(data).length > 0, {
+  .refine((data) => Object.values(data).some((val) => val !== undefined), {
     message: 'Cần cung cấp ít nhất một trường để cập nhật',
   });

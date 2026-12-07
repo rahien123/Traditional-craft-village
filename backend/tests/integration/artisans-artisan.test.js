@@ -156,4 +156,65 @@ describe('Integration Test: Artisans Private API (#22 PUT /artisans/me)', () => 
     });
     assert.strictEqual(extraFieldRes.status, 400);
   });
+
+  it('blocks SUSPENDED artisan across public (404) and private (403) endpoints (BR-02, BR-03)', async () => {
+    const uniqueSuffix = Date.now();
+    const category = await prisma.category.findFirst({ orderBy: { id: 'asc' } });
+    const suspendedUser = await prisma.user.create({
+      data: {
+        email: `suspended.test.${uniqueSuffix}@vcraft.vn`,
+        passwordHash: 'not-used-in-jwt-test',
+        fullName: 'Suspended Test Artisan',
+        role: 'ARTISAN',
+        status: 'SUSPENDED',
+        artisanProfile: {
+          create: {
+            shopName: 'Xưởng Bị Khoá Test',
+            slug: `xuong-bi-khoa-test-${uniqueSuffix}`,
+          },
+        },
+      },
+      include: { artisanProfile: true },
+    });
+
+    try {
+      const productSlug = `sp-bi-khoa-test-${uniqueSuffix}`;
+      await prisma.product.create({
+        data: {
+          artisanId: suspendedUser.artisanProfile.id,
+          categoryId: category.id,
+          name: 'Sản phẩm của xưởng bị khoá',
+          slug: productSlug,
+          price: 150000,
+          images: [],
+          isActive: true,
+        },
+      });
+
+      // Public endpoints must hide SUSPENDED workshop and its products with 404
+      const pubArtisanRes = await fetch(
+        `${baseUrl}/api/v1/artisans/${suspendedUser.artisanProfile.slug}`
+      );
+      assert.strictEqual(pubArtisanRes.status, 404);
+
+      const pubProductRes = await fetch(`${baseUrl}/api/v1/products/${productSlug}`);
+      assert.strictEqual(pubProductRes.status, 404);
+
+      // Existing cookie of SUSPENDED user must be rejected with 403
+      const cookie = authCookie(suspendedUser);
+      const putMeRes = await fetch(`${baseUrl}/api/v1/artisans/me`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Cookie: cookie },
+        body: JSON.stringify({ openingHours: '09:00 - 17:00' }),
+      });
+      assert.strictEqual(putMeRes.status, 403);
+
+      const myProductsRes = await fetch(`${baseUrl}/api/v1/products/me`, {
+        headers: { Cookie: cookie },
+      });
+      assert.strictEqual(myProductsRes.status, 403);
+    } finally {
+      await prisma.user.delete({ where: { id: suspendedUser.id } });
+    }
+  });
 });
