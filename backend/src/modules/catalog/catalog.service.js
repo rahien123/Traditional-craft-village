@@ -1,6 +1,41 @@
 import prisma from '../../infrastructure/database/prisma.client.js';
 import { USER_STATUS } from '../../common/constants/roles.js';
-import { NotFoundError } from '../../common/errors/AppError.js';
+import { BadRequestError, NotFoundError } from '../../common/errors/AppError.js';
+import { assertOwner } from '../../common/utils/ownership.util.js';
+import { uniqueSlug } from '../../common/utils/slug.util.js';
+
+const PRODUCT_DETAIL_SELECT = {
+  id: true,
+  name: true,
+  slug: true,
+  price: true,
+  description: true,
+  images: true,
+  isUnique: true,
+  isActive: true,
+  category: {
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+    },
+  },
+  artisan: {
+    select: {
+      id: true,
+      slug: true,
+      shopName: true,
+      address: true,
+      coverImage: true,
+    },
+  },
+  batch: {
+    select: {
+      batchCode: true,
+      title: true,
+    },
+  },
+};
 
 /**
  * Chuyển bản ghi sản phẩm sang dạng thẻ rút gọn (ProductCard) cho danh sách công khai.
@@ -25,6 +60,44 @@ function toProductCard(product) {
 }
 
 /**
+ * Chuẩn hoá dữ liệu chi tiết sản phẩm (#26, #27, #28).
+ * @param {object} product
+ */
+function toProductDetail(product) {
+  return {
+    ...product,
+    images: Array.isArray(product.images) ? product.images : [],
+  };
+}
+
+/**
+ * Kiểm tra categoryId có tồn tại trong DB hay không; sai ném 400 theo docs/06.
+ * @param {number} categoryId
+ */
+async function ensureCategoryExists(categoryId) {
+  const category = await prisma.category.findUnique({
+    where: { id: categoryId },
+    select: { id: true },
+  });
+  if (!category) {
+    throw new BadRequestError('Dữ liệu tham chiếu không tồn tại');
+  }
+}
+
+/**
+ * Kiểm tra batchId có thuộc về đúng xưởng hiện tại hay không (BR-04); sai ném 404.
+ * @param {number} batchId
+ * @param {number} artisanId
+ */
+async function ensureBatchOwnedByArtisan(batchId, artisanId) {
+  const batch = await prisma.productionBatch.findUnique({
+    where: { id: batchId },
+    select: { id: true, artisanId: true },
+  });
+  assertOwner(Boolean(batch) && batch.artisanId === artisanId);
+}
+
+/**
  * #23 GET /categories
  * Lấy toàn bộ danh sách phân loại sản phẩm, sắp theo tên tăng dần (không phân trang).
  */
@@ -43,14 +116,6 @@ export async function listCategories() {
 /**
  * #24 GET /products
  * Lấy danh sách sản phẩm công khai (isActive = true và xưởng thuộc tài khoản ACTIVE).
- * @param {{
- *   artisanId?: number,
- *   categoryId?: number,
- *   search?: string,
- *   isUnique?: boolean,
- *   page: number,
- *   limit: number
- * }} filters
  */
 export async function listPublicProducts({
   artisanId,
@@ -124,6 +189,63 @@ export async function listPublicProducts({
 }
 
 /**
+ * #25 GET /products/me
+ * Lấy toàn bộ sản phẩm của xưởng đang đăng nhập (kể cả sản phẩm đã ẩn) kèm đầy đủ trường sửa.
+ * @param {number | undefined} artisanId
+ * @param {{ page: number, limit: number }} pagination
+ */
+export async function listMyProducts(artisanId, { page, limit }) {
+  assertOwner(Boolean(artisanId));
+
+  const where = { artisanId };
+  const skip = (page - 1) * limit;
+
+  const [products, total] = await Promise.all([
+    prisma.product.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        price: true,
+        description: true,
+        images: true,
+        isUnique: true,
+        isActive: true,
+        categoryId: true,
+        category: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        batchId: true,
+        batch: {
+          select: {
+            id: true,
+            batchCode: true,
+            title: true,
+          },
+        },
+        createdAt: true,
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      skip,
+      take: limit,
+    }),
+    prisma.product.count({ where }),
+  ]);
+
+  return {
+    items: products.map((product) => ({
+      ...product,
+      images: Array.isArray(product.images) ? product.images : [],
+    })),
+    meta: { page, limit, total },
+  };
+}
+
+/**
  * #26 GET /products/:slug
  * Lấy chi tiết sản phẩm công khai kèm thông tin phân loại, xưởng và lô truy xuất (nếu có).
  * Sản phẩm đã ẩn hoặc xưởng không còn ACTIVE sẽ trả 404.
@@ -140,46 +262,131 @@ export async function getPublicProductBySlug(slug) {
         },
       },
     },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      price: true,
-      description: true,
-      images: true,
-      isUnique: true,
-      isActive: true,
-      category: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-        },
-      },
-      artisan: {
-        select: {
-          id: true,
-          slug: true,
-          shopName: true,
-          address: true,
-          coverImage: true,
-        },
-      },
-      batch: {
-        select: {
-          batchCode: true,
-          title: true,
-        },
-      },
-    },
+    select: PRODUCT_DETAIL_SELECT,
   });
 
   if (!product) {
     throw new NotFoundError();
   }
 
-  return {
-    ...product,
-    images: Array.isArray(product.images) ? product.images : [],
-  };
+  return toProductDetail(product);
+}
+
+/**
+ * #27 POST /products
+ * Đăng sản phẩm mới thuộc xưởng hiện tại.
+ * Kiểm tra categoryId tồn tại (400) và batchId thuộc cùng xưởng (404).
+ * @param {number | undefined} artisanId
+ * @param {object} input
+ */
+export async function createProduct(artisanId, input) {
+  assertOwner(Boolean(artisanId));
+
+  await ensureCategoryExists(input.categoryId);
+
+  if (input.batchId !== undefined && input.batchId !== null) {
+    await ensureBatchOwnedByArtisan(input.batchId, artisanId);
+  }
+
+  const slug = await uniqueSlug(input.name, async (candidate) => {
+    const existing = await prisma.product.findUnique({
+      where: { slug: candidate },
+      select: { id: true },
+    });
+    return Boolean(existing);
+  });
+
+  const created = await prisma.product.create({
+    data: {
+      artisanId,
+      categoryId: input.categoryId,
+      batchId: input.batchId ?? null,
+      name: input.name,
+      slug,
+      price: input.price,
+      description: input.description ?? null,
+      images: input.images,
+      isUnique: input.isUnique ?? false,
+    },
+    select: PRODUCT_DETAIL_SELECT,
+  });
+
+  return toProductDetail(created);
+}
+
+/**
+ * #28 PUT /products/:id
+ * Cập nhật sản phẩm của xưởng mình (hỗ trợ bật lại isActive: true và gỡ lô batchId: null).
+ * Đổi name không đổi slug để tránh gãy đường dẫn đã chia sẻ.
+ * @param {number | undefined} artisanId
+ * @param {number} productId
+ * @param {object} input
+ */
+export async function updateProduct(artisanId, productId, input) {
+  assertOwner(Boolean(artisanId));
+
+  const existing = await prisma.product.findUnique({
+    where: { id: productId },
+    select: { id: true, artisanId: true },
+  });
+  assertOwner(Boolean(existing) && existing.artisanId === artisanId);
+
+  if (input.categoryId !== undefined) {
+    await ensureCategoryExists(input.categoryId);
+  }
+
+  if (input.batchId !== undefined && input.batchId !== null) {
+    await ensureBatchOwnedByArtisan(input.batchId, artisanId);
+  }
+
+  const data = {};
+  const allowedFields = [
+    'name',
+    'categoryId',
+    'price',
+    'description',
+    'images',
+    'isUnique',
+    'batchId',
+    'isActive',
+  ];
+
+  for (const field of allowedFields) {
+    if (input[field] !== undefined) {
+      data[field] = input[field];
+    }
+  }
+
+  const updated = await prisma.product.update({
+    where: { id: productId },
+    data,
+    select: PRODUCT_DETAIL_SELECT,
+  });
+
+  return toProductDetail(updated);
+}
+
+/**
+ * #29 DELETE /products/:id
+ * Ẩn mềm sản phẩm (isActive = false), không xoá cứng để bảo toàn lịch sử (BR-05).
+ * @param {number | undefined} artisanId
+ * @param {number} productId
+ */
+export async function hideProduct(artisanId, productId) {
+  assertOwner(Boolean(artisanId));
+
+  const existing = await prisma.product.findUnique({
+    where: { id: productId },
+    select: { id: true, artisanId: true },
+  });
+  assertOwner(Boolean(existing) && existing.artisanId === artisanId);
+
+  return prisma.product.update({
+    where: { id: productId },
+    data: { isActive: false },
+    select: {
+      id: true,
+      isActive: true,
+    },
+  });
 }

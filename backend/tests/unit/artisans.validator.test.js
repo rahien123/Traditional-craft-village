@@ -3,9 +3,14 @@ import assert from 'node:assert/strict';
 import {
   listArtisansQuerySchema,
   artisanSlugParamsSchema,
+  updateMyArtisanProfileSchema,
 } from '../../src/modules/artisans/artisans.validator.js';
 
-describe('Unit Test: artisans.validator.js (Public Phase 1)', () => {
+const VALID_UUID = '9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d';
+const VALID_FULL_URL = `/uploads/full/${VALID_UUID}.webp`;
+const VALID_THUMB_URL = `/uploads/thumb/${VALID_UUID}.webp`;
+
+describe('Unit Test: artisans.validator.js', () => {
   it('defaults to page=1 and limit=50 for GET /artisans', () => {
     const result = listArtisansQuerySchema.safeParse({});
     assert.strictEqual(result.success, true);
@@ -54,6 +59,66 @@ describe('Unit Test: artisans.validator.js (Public Phase 1)', () => {
     assert.strictEqual(artisanSlugParamsSchema.safeParse({ slug: '' }).success, false);
     assert.strictEqual(
       artisanSlugParamsSchema.safeParse({ slug: 'a'.repeat(121) }).success,
+      false
+    );
+  });
+
+  it('accepts valid PUT /artisans/me payload including coordinates, gallery, and certificates', () => {
+    const result = updateMyArtisanProfileSchema.safeParse({
+      shopName: 'Gốm Sứ Minh Long',
+      latitude: 20.9738,
+      longitude: 105.9115,
+      isOpenForVisit: true,
+      coverImage: VALID_FULL_URL,
+      galleryImages: [{ url: VALID_FULL_URL, thumbnailUrl: VALID_THUMB_URL }],
+      certificates: [{ title: 'Nghệ nhân ưu tú', issuer: 'Hiệp hội Làng nghề', imageUrl: null }],
+    });
+    assert.strictEqual(result.success, true);
+  });
+
+  it('allows clearing coordinates by sending both latitude and longitude as null', () => {
+    const result = updateMyArtisanProfileSchema.safeParse({
+      latitude: null,
+      longitude: null,
+    });
+    assert.strictEqual(result.success, true);
+    assert.deepStrictEqual(result.data, { latitude: null, longitude: null });
+  });
+
+  it('rejects unpaired or partially null coordinates in PUT /artisans/me', () => {
+    assert.strictEqual(updateMyArtisanProfileSchema.safeParse({ latitude: 20.97 }).success, false);
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({ longitude: 105.91 }).success,
+      false
+    );
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({ latitude: 20.97, longitude: null }).success,
+      false
+    );
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({ latitude: null, longitude: 105.91 }).success,
+      false
+    );
+  });
+
+  it('rejects empty body, unknown fields (slug/verifiedAt), and invalid image URLs in PUT /artisans/me', () => {
+    assert.strictEqual(updateMyArtisanProfileSchema.safeParse({}).success, false);
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({ slug: 'hack-slug' }).success,
+      false
+    );
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({ verifiedAt: new Date().toISOString() }).success,
+      false
+    );
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({ coverImage: 'https://evil.com/a.webp' }).success,
+      false
+    );
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({
+        galleryImages: [{ url: VALID_FULL_URL, thumbnailUrl: '/uploads/thumb/other.webp' }],
+      }).success,
       false
     );
   });

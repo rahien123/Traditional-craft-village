@@ -1,6 +1,24 @@
 import prisma from '../../infrastructure/database/prisma.client.js';
 import { USER_STATUS } from '../../common/constants/roles.js';
 import { NotFoundError } from '../../common/errors/AppError.js';
+import { assertOwner } from '../../common/utils/ownership.util.js';
+
+const ARTISAN_DETAIL_SELECT = {
+  id: true,
+  slug: true,
+  shopName: true,
+  familyHistory: true,
+  craftSpecialty: true,
+  address: true,
+  latitude: true,
+  longitude: true,
+  isOpenForVisit: true,
+  openingHours: true,
+  coverImage: true,
+  galleryImages: true,
+  certificates: true,
+  verifiedAt: true,
+};
 
 /**
  * Chuẩn hoá dữ liệu hồ sơ xưởng chi tiết (dùng chung cho GET /artisans/:slug và PUT /artisans/me).
@@ -100,20 +118,7 @@ export async function getPublicArtisanBySlug(slug) {
       },
     },
     select: {
-      id: true,
-      slug: true,
-      shopName: true,
-      familyHistory: true,
-      craftSpecialty: true,
-      address: true,
-      latitude: true,
-      longitude: true,
-      isOpenForVisit: true,
-      openingHours: true,
-      coverImage: true,
-      galleryImages: true,
-      certificates: true,
-      verifiedAt: true,
+      ...ARTISAN_DETAIL_SELECT,
       products: {
         where: { isActive: true },
         select: {
@@ -155,4 +160,44 @@ export async function getPublicArtisanBySlug(slug) {
     ...toArtisanDetailBase(artisan),
     products,
   };
+}
+
+/**
+ * #22 PUT /artisans/me
+ * Cập nhật hồ sơ xưởng của chính nghệ nhân đang đăng nhập.
+ * Đổi shopName không đổi slug; không cho phép sửa slug hay verifiedAt.
+ * @param {number | undefined} artisanId
+ * @param {object} input
+ */
+export async function updateMyArtisanProfile(artisanId, input) {
+  assertOwner(Boolean(artisanId));
+
+  const data = {};
+  const allowedFields = [
+    'shopName',
+    'familyHistory',
+    'craftSpecialty',
+    'address',
+    'latitude',
+    'longitude',
+    'isOpenForVisit',
+    'openingHours',
+    'coverImage',
+    'galleryImages',
+    'certificates',
+  ];
+
+  for (const field of allowedFields) {
+    if (input[field] !== undefined) {
+      data[field] = input[field];
+    }
+  }
+
+  const updated = await prisma.artisanProfile.update({
+    where: { id: artisanId },
+    data,
+    select: ARTISAN_DETAIL_SELECT,
+  });
+
+  return toArtisanDetailBase(updated);
 }

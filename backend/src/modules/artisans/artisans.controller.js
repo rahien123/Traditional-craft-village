@@ -16,3 +16,11 @@ export async function getPublicArtisanDetail(req, res) {
   const artisan = await artisansService.getPublicArtisanBySlug(req.valid.params.slug);
   return ok(res, artisan);
 }
+
+/**
+ * #22 PUT /api/v1/artisans/me
+ */
+export async function updateMyArtisanProfile(req, res) {
+  const artisan = await artisansService.updateMyArtisanProfile(req.user.artisanId, req.valid.body);
+  return ok(res, artisan);
+}
