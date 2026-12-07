@@ -117,7 +117,10 @@ export const createProductBodySchema = z
     images: z
       .array(productImageSchema, { required_error: 'Sản phẩm phải có ít nhất 1 ảnh' })
       .min(1, 'Sản phẩm phải có ít nhất 1 ảnh')
-      .max(10, 'Sản phẩm có tối đa 10 ảnh'),
+      .max(10, 'Sản phẩm có tối đa 10 ảnh')
+      .refine((imgs) => new Set(imgs.map((img) => img.url)).size === imgs.length, {
+        message: 'Danh sách ảnh sản phẩm không được chứa ảnh trùng lặp',
+      }),
     isUnique: z.boolean({ invalid_type_error: 'Trường độc bản phải là boolean' }).optional(),
     batchId: z
       .number({ invalid_type_error: 'Mã lô sản xuất phải là số nguyên dương' })
@@ -155,6 +158,9 @@ export const updateProductBodySchema = z
       .array(productImageSchema)
       .min(1, 'Sản phẩm phải có ít nhất 1 ảnh')
       .max(10, 'Sản phẩm có tối đa 10 ảnh')
+      .refine((imgs) => new Set(imgs.map((img) => img.url)).size === imgs.length, {
+        message: 'Danh sách ảnh sản phẩm không được chứa ảnh trùng lặp',
+      })
       .optional(),
     isUnique: z.boolean({ invalid_type_error: 'Trường độc bản phải là boolean' }).optional(),
     batchId: z

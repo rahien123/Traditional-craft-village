@@ -103,7 +103,13 @@ export const updateMyArtisanProfileSchema = z
       .optional(),
     openingHours: z.string().trim().max(200, 'Giờ mở cửa tối đa 200 ký tự').nullish(),
     coverImage: fullImageUrlSchema.nullish(),
-    galleryImages: z.array(galleryImageSchema).max(20, 'Bộ sưu tập xưởng tối đa 20 ảnh').optional(),
+    galleryImages: z
+      .array(galleryImageSchema)
+      .max(20, 'Bộ sưu tập xưởng tối đa 20 ảnh')
+      .refine((imgs) => new Set(imgs.map((img) => img.url)).size === imgs.length, {
+        message: 'Bộ sưu tập xưởng không được chứa ảnh trùng lặp',
+      })
+      .optional(),
     certificates: z
       .array(certificateSchema)
       .max(10, 'Danh sách chứng nhận tối đa 10 mục')
