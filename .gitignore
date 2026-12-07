@@ -25,3 +25,8 @@ yarn-error.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+
+neon.ts
+package.json
+package-lock.json
