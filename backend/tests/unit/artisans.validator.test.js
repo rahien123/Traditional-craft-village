@@ -128,10 +128,22 @@ describe('Unit Test: artisans.validator.js', () => {
     );
     assert.strictEqual(
       updateMyArtisanProfileSchema.safeParse({
-        galleryImages: Array.from({ length: 21 }, () => ({
-          url: VALID_FULL_URL,
-          thumbnailUrl: VALID_THUMB_URL,
-        })),
+        galleryImages: Array.from({ length: 21 }, (_, i) => {
+          const hex = String(i).padStart(2, '0');
+          return {
+            url: `/uploads/full/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb${hex}.webp`,
+            thumbnailUrl: `/uploads/thumb/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb${hex}.webp`,
+          };
+        }),
+      }).success,
+      false
+    );
+    assert.strictEqual(
+      updateMyArtisanProfileSchema.safeParse({
+        galleryImages: [
+          { url: VALID_FULL_URL, thumbnailUrl: VALID_THUMB_URL },
+          { url: VALID_FULL_URL, thumbnailUrl: VALID_THUMB_URL },
+        ],
       }).success,
       false
     );
