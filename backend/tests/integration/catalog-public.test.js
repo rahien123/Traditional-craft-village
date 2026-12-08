@@ -27,6 +27,7 @@ describe('Integration Test: Catalog Public APIs (#23, #24, #26)', () => {
   it('#23 GET /api/v1/categories returns categories sorted by name asc without pagination', async () => {
     const res = await fetch(`${baseUrl}/api/v1/categories`);
     assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.headers.get('cache-control'), 'public, max-age=300');
 
     const body = await res.json();
     assert.strictEqual(body.success, true);

@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import {
   validateImageBuffer,
   processImage,
+  processImages,
   getSeedAssetOrPlaceholder,
 } from '../../src/infrastructure/storage/image.service.js';
 import { UnsupportedMediaTypeError } from '../../src/common/errors/AppError.js';
@@ -75,5 +76,30 @@ describe('Unit Test: image.service.js', () => {
 
     assert.ok(result.url.startsWith('/uploads/full/'));
     assert.ok(result.url.endsWith('.webp'));
+  });
+
+  it('processImages kiểm tra tất cả file trước khi ghi đĩa — không tạo ảnh rác khi có 1 file SVG giả mạo', async () => {
+    const validPng = await sharp({
+      create: {
+        width: 20,
+        height: 20,
+        channels: 3,
+        background: { r: 10, g: 20, b: 30 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    const fakeSvg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"/></svg>'
+    );
+
+    const fullDir = path.resolve('uploads/full');
+    const beforeFiles = fs.existsSync(fullDir) ? fs.readdirSync(fullDir) : [];
+
+    await assert.rejects(async () => processImages([validPng, fakeSvg]), UnsupportedMediaTypeError);
+
+    const afterFiles = fs.existsSync(fullDir) ? fs.readdirSync(fullDir) : [];
+    assert.strictEqual(afterFiles.length, beforeFiles.length);
   });
 });

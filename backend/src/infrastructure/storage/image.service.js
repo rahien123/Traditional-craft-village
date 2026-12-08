@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import sharp from 'sharp';
-import { UnsupportedMediaTypeError } from '../../common/errors/AppError.js';
+import { BadRequestError, UnsupportedMediaTypeError } from '../../common/errors/AppError.js';
 
 const ALLOWED_FORMATS = ['jpeg', 'png', 'webp'];
 const SEED_ASSETS_DIR = path.resolve('prisma/seed-assets');
@@ -149,6 +149,25 @@ export async function processImage(buffer) {
     url: `/uploads/full/${filename}`,
     thumbnailUrl: `/uploads/thumb/${filename}`,
   };
+}
+
+/**
+ * Xử lý nhiều ảnh cùng lúc:
+ * Pass 1 xác thực định dạng toàn bộ buffer trước (chặn SVG/GIF giả đuôi),
+ * Pass 2 mới nén và ghi file .webp ra đĩa để không để lại ảnh rác nếu có 1 file lỗi.
+ * @param {Buffer[]} buffers
+ * @returns {Promise<Array<{ url: string, thumbnailUrl: string }>>}
+ */
+export async function processImages(buffers) {
+  if (!Array.isArray(buffers) || buffers.length === 0) {
+    throw new BadRequestError('Vui lòng chọn từ 1 đến 10 ảnh');
+  }
+
+  // Pass 1: kiểm tra toàn bộ buffer trước khi ghi bất kỳ file nào ra đĩa
+  await Promise.all(buffers.map((buf) => validateImageBuffer(buf)));
+
+  // Pass 2: nén và lưu 2 bản thumb/full cho từng ảnh
+  return Promise.all(buffers.map((buf) => processImage(buf)));
 }
 
 /**

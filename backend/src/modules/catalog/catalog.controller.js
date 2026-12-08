@@ -3,9 +3,11 @@ import * as catalogService from './catalog.service.js';
 
 /**
  * #23 GET /api/v1/categories
+ * Danh mục là dữ liệu tĩnh từ seed nên gắn Cache-Control ngắn hạn cho trình duyệt.
  */
 export async function getCategories(req, res) {
   const categories = await catalogService.listCategories();
+  res.set('Cache-Control', 'public, max-age=300');
   return ok(res, categories);
 }
 

@@ -342,4 +342,41 @@ describe('Integration Test: Catalog Artisan APIs (#25, #27, #28, #29)', () => {
     });
     assert.strictEqual(missingDelete.status, 404);
   });
+
+  it('#27 POST /api/v1/products resolves concurrent identical product names with unique slugs (P2002 retry)', async () => {
+    const sharedName = `Ấm trà song song ${Date.now()}`;
+    const payload = JSON.stringify({
+      name: sharedName,
+      categoryId: category.id,
+      price: 500000,
+      images: [VALID_IMAGE],
+    });
+
+    const [res1, res2] = await Promise.all([
+      fetch(`${baseUrl}/api/v1/products`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: authCookie(artisanWriter),
+        },
+        body: payload,
+      }),
+      fetch(`${baseUrl}/api/v1/products`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: authCookie(artisanWriter),
+        },
+        body: payload,
+      }),
+    ]);
+
+    assert.strictEqual(res1.status, 201);
+    assert.strictEqual(res2.status, 201);
+
+    const body1 = await res1.json();
+    const body2 = await res2.json();
+    createdProductIds.push(body1.data.id, body2.data.id);
+    assert.notStrictEqual(body1.data.slug, body2.data.slug);
+  });
 });
