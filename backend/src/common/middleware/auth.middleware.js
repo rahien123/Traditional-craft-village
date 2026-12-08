@@ -20,6 +20,10 @@ export async function authMiddleware(req, res, next) {
     return next(new UnauthorizedError('Vui lòng đăng nhập'));
   }
 
+  if (typeof decoded?.sub !== 'number' || !Number.isInteger(decoded.sub) || decoded.sub <= 0) {
+    return next(new UnauthorizedError('Vui lòng đăng nhập'));
+  }
+
   const user = await prisma.user.findUnique({
     where: { id: decoded.sub },
     select: {

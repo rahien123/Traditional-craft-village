@@ -23,6 +23,9 @@ export function errorMiddleware(err, req, res, next) {
     if (err.code === 'LIMIT_FILE_SIZE') {
       status = 413;
       message = 'Ảnh vượt quá 5MB';
+    } else if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
+      status = 400;
+      message = 'Vui lòng chọn từ 1 đến 10 ảnh';
     } else {
       status = 400;
       message = err.message || 'Lỗi tải lên tệp tin';

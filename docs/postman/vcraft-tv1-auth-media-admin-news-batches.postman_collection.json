@@ -1,0 +1,258 @@
+{
+  "info": {
+    "name": "vCraft API — TV1 (Auth, Media, Admin, News, Batches #1-#19)",
+    "description": "Postman collection cho 19 API Thành viên 1: Auth (#1-#4), Media (#5), Admin (#6-#7), News (#8-#11), Batches & Trace (#12-#19).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "batchId", "value": "1" },
+    { "key": "logId", "value": "1" },
+    { "key": "newsId", "value": "1" },
+    { "key": "userId", "value": "1" },
+    { "key": "batchCode", "value": "VCRAFT-K7Q2M9XB" }
+  ],
+  "item": [
+    {
+      "name": "Auth (#1 - #4)",
+      "item": [
+        {
+          "name": "#1 POST /auth/register (Buyer / Artisan)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gom.thanhha@vcraft.vn\",\n  \"password\": \"StrongPassword123\",\n  \"fullName\": \"Nguyễn Văn An\",\n  \"phone\": \"0912345678\",\n  \"role\": \"ARTISAN\",\n  \"shopName\": \"Xưởng Gốm Gia Truyền Thanh Hà\",\n  \"address\": \"Xóm 3, Bát Tràng, Gia Lâm, Hà Nội\",\n  \"craftSpecialty\": \"Gốm men lam vẽ tay\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }
+          }
+        },
+        {
+          "name": "#2 POST /auth/login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gom.minhlong@vcraft.vn\",\n  \"password\": \"12345678\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "#3 POST /auth/logout",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        },
+        {
+          "name": "#4 GET /auth/me",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Media (#5)",
+      "item": [
+        {
+          "name": "#5 POST /uploads/images",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "images", "type": "file", "src": [] }]
+            },
+            "url": { "raw": "{{baseUrl}}/uploads/images", "host": ["{{baseUrl}}"], "path": ["uploads", "images"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin (#6 - #7)",
+      "item": [
+        {
+          "name": "#6 GET /admin/artisans",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/artisans?status=PENDING&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "artisans"],
+              "query": [
+                { "key": "status", "value": "PENDING" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "#7 PATCH /admin/artisans/:userId/status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ACTIVE\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/admin/artisans/{{userId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "artisans", "{{userId}}", "status"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "News (#8 - #11)",
+      "item": [
+        {
+          "name": "#8 GET /news",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/news?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["news"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "#9 POST /news",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Thông báo giá đất sét Quý 4\",\n  \"category\": \"MATERIAL_PRICE\",\n  \"content\": \"Nội dung chi tiết bảng giá nguyên liệu làng nghề.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/news", "host": ["{{baseUrl}}"], "path": ["news"] }
+          }
+        },
+        {
+          "name": "#10 PUT /news/:id",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cập nhật giá đất sét Quý 4\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/news/{{newsId}}", "host": ["{{baseUrl}}"], "path": ["news", "{{newsId}}"] }
+          }
+        },
+        {
+          "name": "#11 DELETE /news/:id",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/news/{{newsId}}", "host": ["{{baseUrl}}"], "path": ["news", "{{newsId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Batches & Trace (#12 - #19)",
+      "item": [
+        {
+          "name": "#12 GET /batches",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/batches", "host": ["{{baseUrl}}"], "path": ["batches"] }
+          }
+        },
+        {
+          "name": "#13 POST /batches",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Lô ấm chén men ngọc tháng 12\",\n  \"story\": \"Đất sét trắng khai thác đầu thu, nung lò ga 1280 độ C.\",\n  \"startDate\": \"2026-12-01T00:00:00.000Z\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/batches", "host": ["{{baseUrl}}"], "path": ["batches"] }
+          }
+        },
+        {
+          "name": "#14 GET /batches/:id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/batches/{{batchId}}", "host": ["{{baseUrl}}"], "path": ["batches", "{{batchId}}"] }
+          }
+        },
+        {
+          "name": "#15 PUT /batches/:id",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"completedDate\": \"2026-12-20T00:00:00.000Z\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/batches/{{batchId}}", "host": ["{{baseUrl}}"], "path": ["batches", "{{batchId}}"] }
+          }
+        },
+        {
+          "name": "#16 POST /batches/:id/logs",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stepOrder\": 1,\n  \"stageName\": \"Nhào đất\",\n  \"description\": \"Lọc đất qua 3 bể lắng đạt độ mịn tối đa\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/batches/{{batchId}}/logs",
+              "host": ["{{baseUrl}}"],
+              "path": ["batches", "{{batchId}}", "logs"]
+            }
+          }
+        },
+        {
+          "name": "#17 PUT /batches/:id/logs/:logId",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stageName\": \"Nhào đất & ủ đất\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/batches/{{batchId}}/logs/{{logId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["batches", "{{batchId}}", "logs", "{{logId}}"]
+            }
+          }
+        },
+        {
+          "name": "#18 DELETE /batches/:id/logs/:logId",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/batches/{{batchId}}/logs/{{logId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["batches", "{{batchId}}", "logs", "{{logId}}"]
+            }
+          }
+        },
+        {
+          "name": "#19 GET /trace/:batchCode (Public QR)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/trace/{{batchCode}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["trace", "{{batchCode}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
