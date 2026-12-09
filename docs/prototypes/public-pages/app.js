@@ -3,7 +3,7 @@ const sketch = document.querySelector('#sketch');
 const preview = document.querySelector('#preview');
 const wrapper = document.querySelector('#mapwrap');
 const note = document.querySelector('#note');
-const assets = '../../../../backend/prisma/seed-assets/';
+const assets = '../../../backend/prisma/seed-assets/';
 const sample = new URLSearchParams(location.search).get('sample') === 'abc';
 const mapData = sample ? [
   {...workshops[0], name:'A · ' + workshops[0].name, isOpenForVisit:true},
@@ -28,9 +28,9 @@ function link(text, path) {
   return anchor;
 }
 
-function photo(file, title, small = false) {
+function photo(file, title) {
   const image = element('img');
-  image.src = small && thumbnails[file] ? thumbnails[file] : assets + file;
+  image.src = assets + file;
   image.alt = title;
   image.loading = 'lazy';
   return image;
@@ -220,7 +220,9 @@ window.addEventListener('hashchange', event => {
 });
 render();
 const library = element('script');
-library.src = '../../assets/leaflet/leaflet.js';
+library.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+library.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+library.crossOrigin = '';
 library.onload = startMap;
 document.body.append(library);
 
