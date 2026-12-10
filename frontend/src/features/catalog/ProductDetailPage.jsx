@@ -71,10 +71,10 @@ export default function ProductDetailPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-6">
-      <nav aria-label="Đường dẫn" className="mb-6 text-sm text-ink-600">
-        <Link to="/products" className="underline underline-offset-4">Tác phẩm</Link>
+      <nav aria-label="Đường dẫn" className="mb-4 text-sm text-ink-600">
+        <Link to="/products" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Tác phẩm</Link>
         <span aria-hidden> / </span>
-        <Link to={`/products?categoryId=${p.category?.id}`} className="underline underline-offset-4">{p.category?.name}</Link>
+        <Link to={`/products?categoryId=${p.category?.id}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4">{p.category?.name}</Link>
       </nav>
       <div className="grid gap-10 md:grid-cols-[7fr_5fr]">
         <div>

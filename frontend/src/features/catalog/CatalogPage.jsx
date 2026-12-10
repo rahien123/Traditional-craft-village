@@ -57,7 +57,7 @@ function ByHousehold({ artisans, onPick }) {
           head={(
             <div className="flex flex-wrap items-center gap-4">
               <div className="w-16 shrink-0 overflow-hidden rounded-lg"><ImageWithFallback src={thumbOf(a.coverImage)} alt="" ratio="1/1" /></div>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[11rem] flex-1">
                 <h2 className="text-2xl">{a.shopName}</h2>
                 <p className="text-sm text-ink-600">{a.craftSpecialty}</p>
               </div>

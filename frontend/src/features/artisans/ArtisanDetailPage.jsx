@@ -60,7 +60,7 @@ export default function ArtisanDetailPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-6">
       <nav aria-label="Đường dẫn" className="text-sm text-ink-600">
-        <Link to="/artisans" className="underline underline-offset-4">Các hộ làm gốm</Link>
+        <Link to="/artisans" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Các hộ làm gốm</Link>
       </nav>
       <header className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <div>
