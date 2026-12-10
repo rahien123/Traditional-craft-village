@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-paper-50 font-sans text-ink-900 antialiased; }
+  h1, h2, h3 { @apply font-display font-semibold; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-celadon-700; }
+}
+@layer components {
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center rounded-lg px-4 text-sm font-medium transition disabled:opacity-50; }
+  .btn-primary { @apply btn bg-clay-500 text-white hover:bg-clay-600; }
+  .btn-secondary { @apply btn bg-celadon-700 text-white hover:opacity-90; }
+  .btn-ghost { @apply btn border border-paper-200 bg-white text-ink-900 hover:bg-paper-100; }
+  .input { @apply min-h-[44px] w-full rounded-lg border border-paper-200 bg-white px-3 text-sm; }
+  .card { @apply overflow-hidden rounded-lg bg-white shadow-sm transition hover:shadow-md; }
+  .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* Popup Leaflet: giữ màu liên kết theo token thay vì xanh mặc định của Leaflet. */
+.leaflet-popup-content a { color: #9A4522; }
+.leaflet-popup-content p { margin: 4px 0 0; }
