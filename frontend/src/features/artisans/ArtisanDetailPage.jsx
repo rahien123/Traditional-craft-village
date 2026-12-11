@@ -9,6 +9,8 @@ import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States.jsx
 import ProductCard from '../catalog/ProductCard.jsx';
 import { workTitle } from '../catalog/exhibit.js';
 import { VisitStatus } from './visitStatus.jsx';
+import ShowroomViewer from './ShowroomViewer.jsx';
+import { spotsFor } from './showroomSpots.js';
 
 /**
  * Danh sách thẻ sản phẩm không kèm lô, nên đọc chi tiết từng tác phẩm (mỗi hộ ~6) để gom các lô
@@ -75,7 +77,9 @@ export default function ArtisanDetailPage() {
         )}
       </header>
 
-      <div className="mt-6 overflow-hidden rounded-lg"><ImageWithFallback src={a.coverImage} alt={`Xưởng ${a.shopName}`} ratio="16/9" eager /></div>
+      {a.coverImage && spotsFor(a.slug, products).length > 0
+        ? <ShowroomViewer key={a.coverImage} artisan={a} spots={spotsFor(a.slug, products)} className="mt-6" />
+        : <div className="mt-6 overflow-hidden rounded-lg"><ImageWithFallback src={a.coverImage} alt={`Xưởng ${a.shopName}`} ratio="16/9" eager /></div>}
 
       <div className="mt-12 grid gap-10 md:grid-cols-[7fr_4fr]">
         <section>

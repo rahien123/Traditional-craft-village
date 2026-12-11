@@ -11,6 +11,9 @@ import { formatDate } from '../../utils/format.js';
 import ArtisanCard from '../artisans/ArtisanCard.jsx';
 import { VisitStatus, visitStatus } from '../artisans/visitStatus.jsx';
 import ProductCard from './ProductCard.jsx';
+import { getArtisan } from '../../api/artisans.api.js';
+import ShowroomViewer from '../artisans/ShowroomViewer.jsx';
+import { SHOWROOM_SPOTS, spotsFor } from '../artisans/showroomSpots.js';
 
 function Section({ title, intro, to, linkLabel, children, dark = false }) {
   return (
@@ -37,6 +40,7 @@ function HeroShowcase({ artisans, loading }) {
   const slides = (artisans ?? []).filter((a) => a.coverImage).slice(0, 5);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [shown, setShown] = useState(() => new Set()); // các slide đã tải xong ảnh full
   const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
@@ -57,15 +61,20 @@ function HeroShowcase({ artisans, loading }) {
       onBlur={() => setPaused(false)}
     >
       {loading && !slides.length && <div aria-hidden className="absolute inset-0 animate-pulse bg-ink-600/40" />}
-      {slides.map((a, i) => (
-        <img
-          key={a.id}
-          src={a.coverImage}
-          alt=""
-          loading={i === 0 ? 'eager' : 'lazy'}
-          className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-[1400ms] ease-out motion-reduce:transition-none ${i === index ? 'opacity-100' : 'opacity-0'}`}
-        />
-      ))}
+      {/* Ảnh thumb của slide đang chiếu làm nền tạm (tải rất nhanh); chỉ tải ảnh full của slide hiện tại và slide kế tiếp. */}
+      {current && <img src={thumbOf(current.coverImage)} alt="" aria-hidden className="absolute inset-0 -z-30 h-full w-full scale-105 object-cover blur-md" />}
+      {slides.map((a, i) => {
+        const near = i === index || i === (index + 1) % slides.length || shown.has(i);
+        return near ? (
+          <img
+            key={a.id}
+            src={a.coverImage}
+            alt=""
+            onLoad={() => setShown((prev) => (prev.has(i) ? prev : new Set(prev).add(i)))}
+            className={`absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-[1400ms] ease-out motion-reduce:transition-none ${i === index && shown.has(i) ? 'opacity-100' : 'opacity-0'}`}
+          />
+        ) : null;
+      })}
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink-900 via-ink-900/70 to-ink-900/30 md:via-ink-900/55 md:to-ink-900/10" />
       <div aria-hidden className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-ink-900/70 via-ink-900/20 to-transparent md:block" />
 
@@ -138,6 +147,42 @@ function Entrances({ artisans, categories, products }) {
   );
 }
 
+/** Tham quan ảo ngay trên trang chủ: chọn một xưởng, kéo nhìn quanh gian trưng bày và bấm vào từng món. */
+function VirtualVisit({ artisans }) {
+  const rooms = (artisans ?? []).filter((a) => a.coverImage && SHOWROOM_SPOTS[a.slug]);
+  const [slug, setSlug] = useState(null);
+  const current = rooms.find((a) => a.slug === slug) ?? rooms[0];
+  const detail = useAsync(() => (current ? getArtisan(current.slug) : Promise.resolve(null)), [current?.slug]);
+  if (!rooms.length) return null;
+  const a = detail.data?.data;
+  const spots = a ? spotsFor(a.slug, a.products) : [];
+  return (
+    <Section title="Bước vào một gian trưng bày" intro="Chọn một xưởng, kéo để nhìn quanh như đang đứng trong xưởng, bấm vào điểm sáng để xem tác phẩm hoặc nghe giới thiệu.">
+      <div role="tablist" aria-label="Chọn xưởng để tham quan" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        {rooms.map((r) => (
+          <button
+            key={r.slug}
+            type="button"
+            role="tab"
+            aria-selected={r.slug === current.slug}
+            onClick={() => setSlug(r.slug)}
+            className={`btn shrink-0 rounded-full border ${r.slug === current.slug ? 'border-ink-900 bg-ink-900 text-paper-50' : 'border-paper-200 bg-white text-ink-900 hover:bg-paper-100'}`}
+          >
+            {r.shopName}
+          </button>
+        ))}
+      </div>
+      {a && a.slug === current.slug
+        ? <ShowroomViewer key={a.slug} artisan={a} spots={spots} />
+        : detail.error ? <ErrorState error={detail.error} onRetry={detail.reload} />
+        : <Skeleton className="h-[62vh] max-h-[720px] min-h-[380px]" />}
+      <p className="mt-3 text-sm">
+        <Link to={`/artisans/${current.slug}`} className="inline-flex min-h-[44px] items-center font-medium text-clay-600 underline underline-offset-4">Vào gian của {current.shopName}</Link>
+      </p>
+    </Section>
+  );
+}
+
 export default function HomePage() {
   const artisans = useAsync(() => listArtisans({ limit: 50 }), []);
   const categories = useAsync(() => listCategories(), []);
@@ -155,6 +200,8 @@ export default function HomePage() {
       <Entrances artisans={all} categories={categories.data?.data} products={unique.data?.data} />
 
       <div className="mx-auto max-w-6xl px-4">
+      <VirtualVisit artisans={all} />
+
       <Section title="Các gian trưng bày" intro="Bước vào gian của từng hộ để nghe câu chuyện làm nghề và xem tác phẩm của họ." to="/artisans" linkLabel="Tất cả các hộ">
         {artisans.loading && !all ? <CardGridSkeleton count={3} ratio="16/9" />
           : artisans.error ? <ErrorState error={artisans.error} onRetry={artisans.reload} />
