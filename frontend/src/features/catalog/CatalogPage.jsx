@@ -111,6 +111,9 @@ export default function CatalogPage() {
     next.delete('view');
     Object.entries({ page: 1, ...patch }).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
     if (next.get('page') === '1') next.delete('page');
+    // Đang ở lưới "Tất cả tác phẩm" mà không có bộ lọc nào (VD bấm sang trang 2): giữ nguyên cách xem này,
+    // nếu không trang sẽ quay về mặc định "Theo hộ gia đình".
+    if (!['search', 'artisanId', 'categoryId', 'isUnique'].some((k) => next.get(k))) next.set('view', 'tat-ca');
     setParams(next);
     window.scrollTo({ top: 0 });
   };
