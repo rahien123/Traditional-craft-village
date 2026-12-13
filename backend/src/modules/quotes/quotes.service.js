@@ -3,7 +3,7 @@ import { ROLES } from '../../common/constants/roles.js';
 import { QUOTE_STATUS, BID_STATUS } from '../../common/constants/quote-status.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../common/errors/AppError.js';
 import { assertOwner } from '../../common/utils/ownership.util.js';
-import { assertQuoteTransition } from './quote-state-machine.js';
+import { assertQuoteTransition, assertBidTransition } from './quote-state-machine.js';
 import { toQuoteListItem, toQuoteDetail, toBid } from './quote.presenter.js';
 
 export const QUOTE_DETAIL_INCLUDE = {
@@ -336,4 +336,192 @@ export async function upsertBid(user, quoteId, input) {
 
     return { bid: toBid(bid), isCreate };
   });
+}
+
+/**
+ * #37 PATCH /quotes/:id/bids/:bidId/status
+ * Bid owner updates production progress (ACCEPTED -> IN_PRODUCTION -> DELIVERED)
+ * and synchronizes parent QuoteRequest status inside the same transaction.
+ *
+ * @param {{ id: number, role: string, artisanId?: number }} user
+ * @param {number} quoteId
+ * @param {number} bidId
+ * @param {string} nextStatus
+ */
+export async function updateBidStatus(user, quoteId, bidId, nextStatus) {
+  assertOwner(Boolean(user.artisanId));
+
+  const bid = await prisma.quoteBid.findFirst({
+    where: {
+      id: bidId,
+      quoteRequestId: quoteId,
+      artisanId: user.artisanId,
+    },
+    include: {
+      quoteRequest: {
+        select: { status: true },
+      },
+    },
+  });
+
+  assertOwner(Boolean(bid));
+  assertBidTransition(bid.status, nextStatus);
+
+  const activeStatuses = [QUOTE_STATUS.BUYER_ACCEPTED, QUOTE_STATUS.IN_PRODUCTION];
+  if (!activeStatuses.includes(bid.quoteRequest.status)) {
+    throw new BadRequestError('Quote request is not in an active production state');
+  }
+
+  const updated = await prisma.$transaction(async (tx) => {
+    // 1. Lock parent QuoteRequest and increment version
+    const locked = await tx.quoteRequest.updateMany({
+      where: {
+        id: quoteId,
+        status: { in: activeStatuses },
+      },
+      data: {
+        version: { increment: 1 },
+      },
+    });
+
+    if (locked.count === 0) {
+      throw new ConflictError('Quote request was updated elsewhere, please reload');
+    }
+
+    // 2. Conditional bid update
+    const bidUpdated = await tx.quoteBid.updateMany({
+      where: {
+        id: bidId,
+        quoteRequestId: quoteId,
+        artisanId: user.artisanId,
+        status: bid.status,
+      },
+      data: {
+        status: nextStatus,
+      },
+    });
+
+    if (bidUpdated.count === 0) {
+      throw new ConflictError('Bid was updated elsewhere, please reload');
+    }
+
+    // 3. Synchronize parent QuoteRequest status
+    if (nextStatus === BID_STATUS.IN_PRODUCTION) {
+      assertQuoteTransition(QUOTE_STATUS.BUYER_ACCEPTED, QUOTE_STATUS.IN_PRODUCTION);
+      await tx.quoteRequest.updateMany({
+        where: {
+          id: quoteId,
+          status: QUOTE_STATUS.BUYER_ACCEPTED,
+        },
+        data: {
+          status: QUOTE_STATUS.IN_PRODUCTION,
+        },
+      });
+    } else if (nextStatus === BID_STATUS.DELIVERED) {
+      const selectedBids = await tx.quoteBid.findMany({
+        where: {
+          quoteRequestId: quoteId,
+          status: {
+            in: [BID_STATUS.ACCEPTED, BID_STATUS.IN_PRODUCTION, BID_STATUS.DELIVERED],
+          },
+        },
+        select: { status: true },
+      });
+
+      if (
+        selectedBids.length > 0 &&
+        selectedBids.every((item) => item.status === BID_STATUS.DELIVERED)
+      ) {
+        assertQuoteTransition(QUOTE_STATUS.IN_PRODUCTION, QUOTE_STATUS.DELIVERED);
+        await tx.quoteRequest.updateMany({
+          where: {
+            id: quoteId,
+            status: QUOTE_STATUS.IN_PRODUCTION,
+          },
+          data: {
+            status: QUOTE_STATUS.DELIVERED,
+          },
+        });
+      }
+    }
+
+    // 4. Reload full detail for presenter
+    return tx.quoteRequest.findUnique({
+      where: { id: quoteId },
+      include: QUOTE_DETAIL_INCLUDE,
+    });
+  });
+
+  return toQuoteDetail(updated, user);
+}
+
+/**
+ * #38 PATCH /quotes/:id/cancel
+ * Buyer (owner) or Admin cancels a quote request before IN_PRODUCTION.
+ * Transitions SUBMITTED/ACCEPTED bids to CANCELLED while preserving REJECTED bids (BR-12).
+ *
+ * @param {{ id: number, role: string }} user
+ * @param {number} quoteId
+ * @param {{ version: number }} input
+ */
+export async function cancelQuote(user, quoteId, { version }) {
+  const quote = await prisma.quoteRequest.findUnique({
+    where: { id: quoteId },
+    select: { id: true, buyerId: true, status: true },
+  });
+
+  if (!quote) {
+    throw new NotFoundError();
+  }
+
+  if (user.role === ROLES.BUYER) {
+    assertOwner(quote.buyerId === user.id);
+  }
+
+  assertQuoteTransition(quote.status, QUOTE_STATUS.CANCELLED);
+
+  const cancellableStatuses = [
+    QUOTE_STATUS.DRAFT,
+    QUOTE_STATUS.SENT_TO_ARTISANS,
+    QUOTE_STATUS.ARTISANS_BIDDING,
+    QUOTE_STATUS.BUYER_ACCEPTED,
+  ];
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const locked = await tx.quoteRequest.updateMany({
+      where: {
+        id: quoteId,
+        version,
+        status: { in: cancellableStatuses },
+      },
+      data: {
+        status: QUOTE_STATUS.CANCELLED,
+        version: { increment: 1 },
+      },
+    });
+
+    if (locked.count === 0) {
+      throw new ConflictError('Quote request was updated elsewhere, please reload');
+    }
+
+    assertBidTransition(BID_STATUS.SUBMITTED, BID_STATUS.CANCELLED);
+    assertBidTransition(BID_STATUS.ACCEPTED, BID_STATUS.CANCELLED);
+
+    await tx.quoteBid.updateMany({
+      where: {
+        quoteRequestId: quoteId,
+        status: { in: [BID_STATUS.SUBMITTED, BID_STATUS.ACCEPTED] },
+      },
+      data: {
+        status: BID_STATUS.CANCELLED,
+      },
+    });
+
+    return tx.quoteRequest.findUnique({
+      where: { id: quoteId },
+      include: QUOTE_DETAIL_INCLUDE,
+    });
+  });
+
+  return toQuoteDetail(updated, user);
 }

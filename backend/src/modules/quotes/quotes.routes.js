@@ -6,10 +6,14 @@ import { validate } from '../../common/middleware/validate.middleware.js';
 import {
   listQuotesQuerySchema,
   quoteIdParamsSchema,
+  quoteBidParamsSchema,
   createQuoteBodySchema,
   updateQuoteBodySchema,
   sendQuoteBodySchema,
   upsertBidBodySchema,
+  acceptQuoteBodySchema,
+  updateBidStatusBodySchema,
+  cancelQuoteBodySchema,
 } from './quotes.validator.js';
 import {
   getQuotes,
@@ -18,6 +22,9 @@ import {
   updateQuote,
   sendQuote,
   upsertBid,
+  acceptQuote,
+  updateBidStatus,
+  cancelQuote,
 } from './quotes.controller.js';
 
 const router = Router();
@@ -64,6 +71,31 @@ router.post(
   upsertBid
 );
 
-// Phase 4 (#36 POST /:id/accept, #37 PATCH /:id/bids/:bidId/status, #38 PATCH /:id/cancel) sẽ được bổ sung tiếp tại đây
+// #36 Chốt phân bổ đơn cho một hoặc nhiều hộ (Buyer / Admin)
+router.post(
+  '/:id/accept',
+  authMiddleware,
+  requireRole(ROLES.BUYER, ROLES.ADMIN),
+  validate({ params: quoteIdParamsSchema, body: acceptQuoteBodySchema }),
+  acceptQuote
+);
+
+// #37 Hộ cập nhật tiến độ sản xuất bid và đồng bộ trạng thái đơn cha (Artisan)
+router.patch(
+  '/:id/bids/:bidId/status',
+  authMiddleware,
+  requireRole(ROLES.ARTISAN),
+  validate({ params: quoteBidParamsSchema, body: updateBidStatusBodySchema }),
+  updateBidStatus
+);
+
+// #38 Huỷ đơn báo giá trước khi vào sản xuất (Buyer / Admin)
+router.patch(
+  '/:id/cancel',
+  authMiddleware,
+  requireRole(ROLES.BUYER, ROLES.ADMIN),
+  validate({ params: quoteIdParamsSchema, body: cancelQuoteBodySchema }),
+  cancelQuote
+);
 
 export default router;
