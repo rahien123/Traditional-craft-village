@@ -1,9 +1,10 @@
 import prisma from '../../infrastructure/database/prisma.client.js';
 import { ROLES } from '../../common/constants/roles.js';
-import { QUOTE_STATUS } from '../../common/constants/quote-status.js';
+import { QUOTE_STATUS, BID_STATUS } from '../../common/constants/quote-status.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../common/errors/AppError.js';
 import { assertOwner } from '../../common/utils/ownership.util.js';
-import { toQuoteListItem, toQuoteDetail } from './quote.presenter.js';
+import { assertQuoteTransition } from './quote-state-machine.js';
+import { toQuoteListItem, toQuoteDetail, toBid } from './quote.presenter.js';
 
 export const QUOTE_DETAIL_INCLUDE = {
   category: { select: { id: true, name: true } },
@@ -227,4 +228,112 @@ export async function updateQuote(user, quoteId, input) {
   });
 
   return toQuoteDetail(updated, user);
+}
+
+/**
+ * #35 POST /quotes/:id/bids
+ * Invited artisan submits a new bid (201) or updates own SUBMITTED bid (200).
+ * Locks parent QuoteRequest first and increments version; first bid transitions
+ * SENT_TO_ARTISANS -> ARTISANS_BIDDING.
+ *
+ * @param {{ id: number, role: string, artisanId?: number }} user
+ * @param {number} quoteId
+ * @param {{ unitPrice: number, offeredQuantity: number, estimatedCompletionDate: Date, note?: string | null }} input
+ */
+export async function upsertBid(user, quoteId, input) {
+  assertOwner(Boolean(user.artisanId));
+
+  const invitation = await prisma.quoteInvitation.findUnique({
+    where: {
+      quoteRequestId_artisanId: {
+        quoteRequestId: quoteId,
+        artisanId: user.artisanId,
+      },
+    },
+    include: {
+      quoteRequest: {
+        select: { status: true },
+      },
+    },
+  });
+
+  assertOwner(Boolean(invitation));
+
+  const biddableStatuses = [QUOTE_STATUS.SENT_TO_ARTISANS, QUOTE_STATUS.ARTISANS_BIDDING];
+  if (!biddableStatuses.includes(invitation.quoteRequest.status)) {
+    throw new BadRequestError('Quote request is not accepting bids');
+  }
+
+  if (invitation.quoteRequest.status === QUOTE_STATUS.SENT_TO_ARTISANS) {
+    assertQuoteTransition(QUOTE_STATUS.SENT_TO_ARTISANS, QUOTE_STATUS.ARTISANS_BIDDING);
+  }
+
+  return prisma.$transaction(async (tx) => {
+    // 1. Lock parent QuoteRequest and increment version
+    const locked = await tx.quoteRequest.updateMany({
+      where: {
+        id: quoteId,
+        status: { in: biddableStatuses },
+      },
+      data: {
+        version: { increment: 1 },
+      },
+    });
+
+    if (locked.count === 0) {
+      throw new ConflictError('Quote request was updated elsewhere, please reload');
+    }
+
+    // 2. Ensure existing bid (if any) is still SUBMITTED
+    const key = {
+      quoteRequestId_artisanId: {
+        quoteRequestId: quoteId,
+        artisanId: user.artisanId,
+      },
+    };
+    const existing = await tx.quoteBid.findUnique({
+      where: key,
+      select: { id: true, status: true },
+    });
+
+    if (existing && existing.status !== BID_STATUS.SUBMITTED) {
+      throw new ConflictError('This bid can no longer be modified');
+    }
+
+    const isCreate = !existing;
+    const bidData = {
+      unitPrice: input.unitPrice,
+      offeredQuantity: input.offeredQuantity,
+      estimatedCompletionDate: input.estimatedCompletionDate,
+      note: input.note ?? null,
+    };
+
+    // 3. Create or update bid
+    const bid = await tx.quoteBid.upsert({
+      where: key,
+      create: {
+        quoteRequestId: quoteId,
+        artisanId: user.artisanId,
+        status: BID_STATUS.SUBMITTED,
+        ...bidData,
+      },
+      update: bidData,
+      include: {
+        artisan: { select: { shopName: true, slug: true } },
+      },
+    });
+
+    // 4. First bid moves quote from SENT_TO_ARTISANS to ARTISANS_BIDDING
+    await tx.quoteRequest.updateMany({
+      where: {
+        id: quoteId,
+        status: QUOTE_STATUS.SENT_TO_ARTISANS,
+      },
+      data: {
+        status: QUOTE_STATUS.ARTISANS_BIDDING,
+      },
+    });
+
+    return { bid: toBid(bid), isCreate };
+  });
 }

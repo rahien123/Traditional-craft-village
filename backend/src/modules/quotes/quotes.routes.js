@@ -8,8 +8,17 @@ import {
   quoteIdParamsSchema,
   createQuoteBodySchema,
   updateQuoteBodySchema,
+  sendQuoteBodySchema,
+  upsertBidBodySchema,
 } from './quotes.validator.js';
-import { getQuotes, getQuoteDetail, createQuote, updateQuote } from './quotes.controller.js';
+import {
+  getQuotes,
+  getQuoteDetail,
+  createQuote,
+  updateQuote,
+  sendQuote,
+  upsertBid,
+} from './quotes.controller.js';
 
 const router = Router();
 
@@ -37,6 +46,24 @@ router.put(
   updateQuote
 );
 
-// Phase 3 (#34 POST /:id/send, #35 POST /:id/bids) & Phase 4 (#36-#38) sẽ được bổ sung tiếp tại đây
+// #34 Gửi đơn báo giá tới các hộ phù hợp hoặc danh sách hộ được chọn (Buyer / Admin)
+router.post(
+  '/:id/send',
+  authMiddleware,
+  requireRole(ROLES.BUYER, ROLES.ADMIN),
+  validate({ params: quoteIdParamsSchema, body: sendQuoteBodySchema }),
+  sendQuote
+);
+
+// #35 Nghệ nhân gửi hoặc sửa chào giá (Artisan)
+router.post(
+  '/:id/bids',
+  authMiddleware,
+  requireRole(ROLES.ARTISAN),
+  validate({ params: quoteIdParamsSchema, body: upsertBidBodySchema }),
+  upsertBid
+);
+
+// Phase 4 (#36 POST /:id/accept, #37 PATCH /:id/bids/:bidId/status, #38 PATCH /:id/cancel) sẽ được bổ sung tiếp tại đây
 
 export default router;
