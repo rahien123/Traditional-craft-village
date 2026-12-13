@@ -1,0 +1,306 @@
+{
+  "info": {
+    "name": "vCraft API — TV3 (Quotes & Workflows #30-#38)",
+    "description": "Postman collection for Member 3 backend module: quotes (#30-#38), including send-quote and accept-quote workflows, blind bidding, production progress sync, and optimistic version locking.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "quoteId", "value": "1" },
+    { "key": "bidId", "value": "1" },
+    { "key": "quoteVersion", "value": "0" },
+    { "key": "categoryId", "value": "2" },
+    { "key": "artisanId1", "value": "1" },
+    { "key": "artisanId2", "value": "2" }
+  ],
+  "item": [
+    {
+      "name": "#30 GET /quotes (Auth — Scoped by Role)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/quotes?status=&page=1&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["quotes"],
+          "query": [
+            { "key": "status", "value": "" },
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" }
+          ]
+        },
+        "description": "Buyer sees own quotes, Artisan sees invited quotes (no DRAFT), Admin sees all quotes."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Paginated quotes returned', () => {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.success).to.eql(true);",
+              "  pm.expect(json.data).to.be.an('array');",
+              "  pm.expect(json.meta).to.have.keys(['page', 'limit', 'total']);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "#31 GET /quotes/:id (Auth — Detail & Blind Bidding)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/quotes/{{quoteId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["quotes", "{{quoteId}}"]
+        },
+        "description": "Buyer/Admin sees all bids, invitedCount, and allocatedQuantity. Artisan only sees own bid (blind bidding). Non-owned/uninvited returns 404."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Save quoteVersion', () => {",
+              "  const { data } = pm.response.json();",
+              "  pm.collectionVariables.set('quoteVersion', data.version);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "#32 POST /quotes (Buyer — Create DRAFT)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Đặt 5.000 cốc in logo Trường ĐH Công nghệ\",\n  \"description\": \"Cốc sứ trắng 300ml, in logo một mặt, hộp giấy riêng từng cặp\",\n  \"categoryId\": {{categoryId}},\n  \"totalQuantity\": 5000,\n  \"targetBudget\": 250000000,\n  \"deliveryDeadline\": \"2027-02-15T00:00:00.000Z\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/quotes",
+          "host": ["{{baseUrl}}"],
+          "path": ["quotes"]
+        },
+        "description": "Buyer creates a new quote request in DRAFT status (version=0)."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+              "pm.test('Save quoteId and quoteVersion', () => {",
+              "  const { data } = pm.response.json();",
+              "  pm.collectionVariables.set('quoteId', data.id);",
+              "  pm.collectionVariables.set('quoteVersion', data.version);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "#33 PUT /quotes/:id (Buyer — Update DRAFT)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Đặt 5.000 cốc in logo Trường ĐH Công nghệ (Bản cập nhật)\",\n  \"totalQuantity\": 5000\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/quotes/{{quoteId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["quotes", "{{quoteId}}"]
+        },
+        "description": "Update DRAFT quote request (at least 1 field). Locks DRAFT status and increments version."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Update quoteVersion', () => {",
+              "  const { data } = pm.response.json();",
+              "  pm.collectionVariables.set('quoteVersion', data.version);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "#34 POST /quotes/:id/send (Buyer / Admin — Invite Artisans)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"artisanIds\": [{{artisanId1}}, {{artisanId2}}]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/quotes/{{quoteId}}/send",
+          "host": ["{{baseUrl}}"],
+          "path": ["quotes", "{{quoteId}}", "send"]
+        },
+        "description": "Transition DRAFT -> SENT_TO_ARTISANS and create QuoteInvitations for eligible ACTIVE artisans (send empty {} to auto-match by category)."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Update quoteVersion', () => {",
+              "  const { data } = pm.response.json();",
+              "  pm.collectionVariables.set('quoteVersion', data.version);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "#35 POST /quotes/:id/bids (Artisan — Submit or Update Bid)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"unitPrice\": 42000,\n  \"offeredQuantity\": 3000,\n  \"estimatedCompletionDate\": \"2027-01-25T00:00:00.000Z\",\n  \"note\": \"Bao gồm hộp giấy và in logo men bền màu\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/quotes/{{quoteId}}/bids",
+          "host": ["{{baseUrl}}"],
+          "path": ["quotes", "{{quoteId}}", "bids"]
+        },
+        "description": "Invited artisan submits (201) or updates (200) own SUBMITTED bid. First bid moves quote to ARTISANS_BIDDING and bumps version."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 or 201', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+              "pm.test('Save bidId', () => {",
+              "  const { data } = pm.response.json();",
+              "  pm.collectionVariables.set('bidId', data.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "#36 POST /quotes/:id/accept (Buyer / Admin — Split Allocation)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": {{quoteVersion}},\n  \"allocations\": [\n    { \"bidId\": {{bidId}}, \"acceptedQuantity\": 3000 }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/quotes/{{quoteId}}/accept",
+          "host": ["{{baseUrl}}"],
+          "path": ["quotes", "{{quoteId}}", "accept"]
+        },
+        "description": "Lock QuoteRequest with optimistic version, validate allocations, mark selected bids ACCEPTED and unselected SUBMITTED bids REJECTED."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Update quoteVersion', () => {",
+              "  const { data } = pm.response.json();",
+              "  pm.collectionVariables.set('quoteVersion', data.version);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "#37 PATCH /quotes/:id/bids/:bidId/status (Artisan — Production Sync)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PRODUCTION\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/quotes/{{quoteId}}/bids/{{bidId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["quotes", "{{quoteId}}", "bids", "{{bidId}}", "status"]
+        },
+        "description": "Bid owner transitions ACCEPTED -> IN_PRODUCTION -> DELIVERED and syncs parent QuoteRequest status."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Update quoteVersion', () => {",
+              "  const { data } = pm.response.json();",
+              "  pm.collectionVariables.set('quoteVersion', data.version);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "#38 PATCH /quotes/:id/cancel (Buyer / Admin — Cancel Quote)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": {{quoteVersion}}\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/quotes/{{quoteId}}/cancel",
+          "host": ["{{baseUrl}}"],
+          "path": ["quotes", "{{quoteId}}", "cancel"]
+        },
+        "description": "Cancel quote before IN_PRODUCTION with version lock. Cancels SUBMITTED/ACCEPTED bids while preserving REJECTED bids."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "pm.test('Quote marked CANCELLED', () => {",
+              "  const { data } = pm.response.json();",
+              "  pm.expect(data.status).to.eql('CANCELLED');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
