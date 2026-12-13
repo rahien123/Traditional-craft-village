@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { URL } from 'node:url';
 import bcrypt from 'bcrypt';
 import prisma from '../src/infrastructure/database/prisma.client.js';
 import { getSeedAssetOrPlaceholder } from '../src/infrastructure/storage/image.service.js';

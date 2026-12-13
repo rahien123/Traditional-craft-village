@@ -92,15 +92,21 @@ describe('Integration Test: Catalog Public APIs (#23, #24, #26)', () => {
       assert.strictEqual(item.isUnique, true);
     }
 
-    // Tìm kiếm không phân biệt hoa thường
+    // Dùng tên đang công khai để test không phụ thuộc tên sản phẩm trong seed.
+    const sample = await prisma.product.findFirstOrThrow({
+      where: { isActive: true, artisan: { user: { status: 'ACTIVE' } } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: { id: true, name: true },
+    });
+    const term = sample.name.toLocaleUpperCase('vi');
     const searchRes = await fetch(
-      `${baseUrl}/api/v1/products?search=${encodeURIComponent('bình hút lộc')}`
+      `${baseUrl}/api/v1/products?search=${encodeURIComponent(term)}`
     );
     assert.strictEqual(searchRes.status, 200);
     const searchBody = await searchRes.json();
-    assert.ok(searchBody.data.length > 0);
+    assert.ok(searchBody.data.some((item) => item.id === sample.id));
     for (const item of searchBody.data) {
-      assert.ok(item.name.toLowerCase().includes('bình hút lộc'));
+      assert.ok(item.name.toLocaleUpperCase('vi').includes(term));
     }
   });
 

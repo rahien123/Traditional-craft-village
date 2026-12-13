@@ -21,7 +21,14 @@ export default function StudioProductsPage() {
   const [toast, setToast] = useState(null);
   const timer = useRef(null);
 
-  const list = useAsync(() => listMyProducts({ page, limit: LIMIT }), [page]);
+  const isActive = filter === 'all' ? undefined : filter === 'active';
+  const list = useAsync(() => listMyProducts({ page, limit: LIMIT, isActive }), [page, isActive]);
+  const items = list.data?.data ?? [];
+
+  function refreshAfterChange() {
+    if (filter !== 'all' && page > 1 && items.length === 1) setPage(page - 1);
+    else list.reload();
+  }
   const ref = useAsync(() => Promise.all([listCategories(), listBatches()]), []);
   const categories = ref.data?.[0].data ?? [];
   const batches = ref.data?.[1].data ?? [];
@@ -34,16 +41,15 @@ export default function StudioProductsPage() {
 
   async function confirmHide() {
     setBusy(true);
-    try { await hideProduct(toHide.id); say(`Đã ẩn “${toHide.name}”`); setToHide(null); list.reload(); }
+    try { await hideProduct(toHide.id); say(`Đã ẩn “${toHide.name}”`); setToHide(null); refreshAfterChange(); }
     catch (e) { say(errorMessage(e), false); }
     finally { setBusy(false); }
   }
   async function restore(p) {
-    try { await updateProduct(p.id, { isActive: true }); say(`Đã hiện lại “${p.name}”`); list.reload(); }
+    try { await updateProduct(p.id, { isActive: true }); say(`Đã hiện lại “${p.name}”`); refreshAfterChange(); }
     catch (e) { say(errorMessage(e), false); }
   }
 
-  const items = (list.data?.data ?? []).filter((p) => filter === 'all' || (filter === 'active') === p.isActive);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -54,13 +60,13 @@ export default function StudioProductsPage() {
 
       <div className="mt-4 flex gap-2" role="tablist" aria-label="Lọc theo trạng thái">
         {[['all', 'Tất cả'], ['active', 'Đang hiển thị'], ['hidden', 'Đã ẩn']].map(([k, label]) => (
-          <button key={k} role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}
+          <button key={k} role="tab" aria-selected={filter === k} onClick={() => { setFilter(k); setPage(1); }}
             className={`btn min-h-[44px] ${filter === k ? 'bg-celadon-700 text-white' : 'border border-paper-200 bg-white'}`}>{label}</button>
         ))}
       </div>
 
       <div className="mt-6">
-        {list.loading && !list.data ? <CardGridSkeleton count={8} />
+        {list.loading ? <CardGridSkeleton count={8} />
           : list.error ? <ErrorState error={list.error} onRetry={list.reload} />
           : items.length === 0 ? (
             <EmptyState
@@ -92,7 +98,7 @@ export default function StudioProductsPage() {
               ))}
             </ul>
           )}
-        {list.data && <Pagination page={page} limit={LIMIT} total={list.data.meta.total} onChange={setPage} />}
+        {!list.loading && list.data && <Pagination page={page} limit={LIMIT} total={list.data.meta.total} onChange={setPage} />}
       </div>
 
       <ProductFormModal open={editing !== undefined} product={editing ?? null} categories={categories} batches={batches}

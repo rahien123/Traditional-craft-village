@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useImageZoom } from '../../hooks/useImageZoom.js';
 import { Link } from 'react-router-dom';
 import { thumbOf } from '../../utils/image.js';
 import { workTitle } from '../catalog/exhibit.js';
+import { TOUR_IMAGES } from './showroomSpots.js';
 
 const ZOOM = 1.3; // ảnh lớn hơn khung để người xem kéo nhìn quanh
 
@@ -11,7 +13,8 @@ const ZOOM = 1.3; // ảnh lớn hơn khung để người xem kéo nhìn quanh
  */
 export default function ShowroomViewer({ artisan, spots, className = '' }) {
   const frame = useRef(null);
-  const drag = useRef(null);
+  const tourImage = TOUR_IMAGES[artisan.slug];
+  const { scale, handlers } = useImageZoom(frame);
   const [img, setImg] = useState(null); // kích thước ảnh gốc
   const [box, setBox] = useState(null); // kích thước ảnh khi hiển thị
   const [active, setActive] = useState(null);
@@ -46,54 +49,56 @@ export default function ShowroomViewer({ artisan, spots, className = '' }) {
     const s = spots[i];
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     el.scrollTo({
-      left: (s.x / 100) * box.w - el.clientWidth / 2,
-      top: (s.y / 100) * box.h - el.clientHeight / 2,
+      left: (s.x / 100) * box.w * scale - el.clientWidth / 2,
+      top: (s.y / 100) * box.h * scale - el.clientHeight / 2,
       behavior: reduce ? 'auto' : 'smooth',
     });
     setActive(i);
   };
 
-  // Kéo bằng chuột trên máy tính; điện thoại dùng vuốt cuộn sẵn có.
-  const onPointerDown = (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button,a')) return;
-    drag.current = { x: e.clientX, y: e.clientY, left: frame.current.scrollLeft, top: frame.current.scrollTop };
-    frame.current.setPointerCapture(e.pointerId);
-  };
-  const onPointerMove = (e) => {
-    const d = drag.current;
-    if (!d) return;
-    frame.current.scrollLeft = d.left - (e.clientX - d.x);
-    frame.current.scrollTop = d.top - (e.clientY - d.y);
-  };
-  const onPointerUp = () => { drag.current = null; };
-
   const current = active != null ? spots[active] : null;
 
   return (
     <section aria-label={`Tham quan gian trưng bày ${artisan.shopName}`} className={`relative overflow-hidden rounded-lg bg-ink-900 text-paper-50 ${className}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2 p-3">
+        <div>
+          <p className="text-sm text-paper-200">Tham quan gian trưng bày</p>
+          <p className="font-display text-xl font-semibold">{artisan.shopName}</p>
+        </div>
+        {spots.length > 1 && (
+          <button
+            type="button"
+            onClick={() => scrollToSpot(active == null ? 0 : (active + 1) % spots.length)}
+            className="btn bg-paper-50 text-ink-900 shadow-md hover:bg-paper-100"
+          >
+            {active == null ? 'Bắt đầu tham quan' : `Điểm tiếp theo (${active + 1}/${spots.length})`}
+          </button>
+        )}
+      </div>
       <div
         ref={frame}
-        className="h-[62vh] max-h-[720px] min-h-[380px] cursor-grab overflow-auto overscroll-contain active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        className="h-[48svh] min-h-[280px] max-h-[720px] sm:h-[56vh] cursor-grab overflow-auto overscroll-contain active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        {...handlers}
       >
-        <div className="relative" style={box ? { width: box.w, height: box.h } : { width: '100%', height: '100%' }}>
+        <div className="relative" style={box ? { width: box.w * scale, height: box.h * scale } : { width: '100%', height: '100%' }}>
           {/* Ảnh thumb (~40KB) hiện ngay và mờ nhẹ, ảnh full tải xong mới hiện rõ lên trên. */}
-          <img
+          {!tourImage && <img
             src={thumbOf(artisan.coverImage)}
             alt=""
             aria-hidden
             draggable={false}
             onLoad={(e) => setImg((cur) => cur ?? { w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
             className="absolute inset-0 h-full w-full select-none object-cover blur-[2px]"
-          />
+          />}
           <img
-            src={artisan.coverImage}
-            alt={`Bên trong xưởng ${artisan.shopName}`}
+            src={tourImage?.src ?? artisan.coverImage}
+            alt={tourImage?.alt ?? `Gian trưng bày của ${artisan.shopName}`}
             draggable={false}
-            onLoad={(e) => { setImg({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight }); setLoaded(true); }}
+            onLoad={({ currentTarget: photo }) => {
+              const h = photo.naturalHeight;
+              setImg({ w: tourImage?.aspect ? h * tourImage.aspect : photo.naturalWidth, h });
+              setLoaded(true);
+            }}
             className={`absolute inset-0 h-full w-full select-none object-cover transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
           />
           {box && spots.map((s, i) => (
@@ -101,55 +106,41 @@ export default function ShowroomViewer({ artisan, spots, className = '' }) {
               key={`${s.x}-${s.y}`}
               type="button"
               onClick={() => (active === i ? setActive(null) : scrollToSpot(i))}
-              aria-label={s.item ? `Xem ${workTitle(s.item.name, artisan.shopName)}` : `Điểm giới thiệu ${i + 1}`}
+              aria-label={`Điểm ${i + 1}. ${s.title}`}
               aria-expanded={active === i}
               className="group absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
               style={{ left: `${s.x}%`, top: `${s.y}%` }}
             >
               <span aria-hidden className="absolute h-8 w-8 rounded-full bg-paper-50/40 motion-safe:animate-ping" />
               <span aria-hidden className={`relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-paper-50 text-xs font-bold shadow-md transition ${active === i ? 'bg-clay-500' : 'bg-ink-900/60 group-hover:bg-clay-500'}`}>
-                {s.item ? '+' : 'i'}
+                {i + 1}
               </span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-4 bg-gradient-to-b from-ink-900/80 to-transparent p-4 pb-10">
-        <div>
-          <p className="text-sm text-paper-200">Tham quan gian trưng bày</p>
-          <p className="font-display text-xl font-semibold">{artisan.shopName}</p>
-        </div>
-        <p className="hidden max-w-[16rem] text-right text-sm text-paper-200 sm:block">Kéo để nhìn quanh xưởng. Bấm vào điểm sáng để xem gần.</p>
-      </div>
-
+      {tourImage && (
+        <p className="px-3 py-2 text-xs text-paper-200">
+          Ảnh minh họa gốm Bát Tràng · <a className="underline" href={`https://commons.wikimedia.org/wiki/File:${tourImage.source}`} target="_blank" rel="noreferrer">{tourImage.author}</a>
+          {' · '}<a className="underline" href={`https://creativecommons.org/licenses/by-sa/${tourImage.license}/`} target="_blank" rel="noreferrer">CC BY-SA {tourImage.license}</a> · Đã cắt và chỉnh màu
+        </p>
+      )}
       {current && (
-        <div className="absolute inset-x-3 bottom-3 rounded-lg bg-paper-50 p-3 text-ink-900 shadow-md sm:inset-x-auto sm:left-4 sm:w-80">
-          {current.item ? (
-            <div className="flex gap-3">
-              <img src={current.item.thumbnailUrl ?? thumbOf(current.item.images?.[0]?.url)} alt="" className="h-20 w-24 shrink-0 rounded object-cover" />
-              <div className="min-w-0">
-                <p className="font-display font-semibold leading-snug">{workTitle(current.item.name, artisan.shopName)}</p>
-                {current.item.isUnique && <p className="mt-1 text-xs font-medium">Độc bản</p>}
-                <Link to={`/products/${current.item.slug}`} className="mt-1 inline-flex min-h-[44px] items-center text-sm font-medium text-clay-600 underline underline-offset-4">Xem tác phẩm</Link>
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm leading-relaxed">{current.note}</p>
+        <div aria-live="polite" className="relative bg-paper-50 p-4 pr-12 text-ink-900">
+          <p className="font-display text-lg font-semibold">{current.title}</p>
+          <p className="mt-1 text-sm leading-relaxed">{current.note}</p>
+          {current.item && (
+            <Link to={`/products/${current.item.slug}`} className="mt-3 flex items-center gap-3 border-t border-ink-900/10 pt-3">
+              <img src={current.item.thumbnailUrl ?? thumbOf(current.item.images?.[0]?.url)} alt="" className="h-14 w-16 shrink-0 rounded object-cover" />
+              <span>
+                <span className="block text-xs text-ink-600">Tác phẩm liên quan</span>
+                <span className="text-sm font-medium text-clay-600 underline underline-offset-4">{workTitle(current.item.name, artisan.shopName)}</span>
+              </span>
+            </Link>
           )}
           <button type="button" onClick={() => setActive(null)} className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center text-ink-600 hover:text-ink-900" aria-label="Đóng">✕</button>
         </div>
-      )}
-
-      {spots.length > 1 && (
-        <button
-          type="button"
-          onClick={() => scrollToSpot(active == null ? 0 : (active + 1) % spots.length)}
-          className="btn absolute bottom-3 right-3 bg-paper-50 text-ink-900 shadow-md hover:bg-paper-100"
-          style={current ? { bottom: 'auto', top: '4.5rem' } : undefined}
-        >
-          {active == null ? 'Bắt đầu tham quan' : `Điểm tiếp theo (${active + 1}/${spots.length})`}
-        </button>
       )}
     </section>
   );

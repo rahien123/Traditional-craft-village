@@ -4,13 +4,15 @@ import { getArtisan } from '../../api/artisans.api.js';
 import { getProduct } from '../../api/catalog.api.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import ImageWithFallback from '../../components/shared/ImageWithFallback.jsx';
+import ZoomablePhoto from '../../components/shared/ZoomablePhoto.jsx';
 import Lightbox from '../../components/shared/Lightbox.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States.jsx';
 import ProductCard from '../catalog/ProductCard.jsx';
 import { workTitle } from '../catalog/exhibit.js';
 import { VisitStatus } from './visitStatus.jsx';
 import ShowroomViewer from './ShowroomViewer.jsx';
-import { spotsFor } from './showroomSpots.js';
+import { spotsFor, TOUR_IMAGES } from './showroomSpots.js';
+import { thumbOf } from '../../utils/image.js';
 
 /**
  * Danh sách thẻ sản phẩm không kèm lô, nên đọc chi tiết từng tác phẩm (mỗi hộ ~6) để gom các lô
@@ -54,6 +56,10 @@ export default function ArtisanDetailPage() {
   if (error) return <div className="mx-auto max-w-xl px-4 py-12"><ErrorState error={error} onRetry={reload} /></div>;
 
   const a = data.data;
+  const gallery = [...(a.galleryImages ?? [])];
+  if (TOUR_IMAGES[a.slug] && a.coverImage && !gallery.some((img) => img.url === a.coverImage)) {
+    gallery.push({ url: a.coverImage, thumbnailUrl: thumbOf(a.coverImage) });
+  }
   const unique = products.filter((p) => p.isUnique);
   const others = products.filter((p) => !p.isUnique);
   const withShop = (p) => ({ ...p, artisan: p.artisan ?? { shopName: a.shopName } });
@@ -114,14 +120,14 @@ export default function ArtisanDetailPage() {
         </aside>
       </div>
 
-      {a.galleryImages?.length > 0 && (
+      {gallery.length > 0 && (
         <Block title="Một góc xưởng">
           <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {a.galleryImages.map((img, i) => (
+            {gallery.map((img, i) => (
               <li key={img.url}>
-                <button type="button" className="block w-full overflow-hidden rounded-lg" onClick={() => setZoom(img.url)} aria-label={`Phóng to ảnh xưởng ${i + 1}`}>
+                <ZoomablePhoto onOpen={() => setZoom(img.url)} label={`Phóng to ảnh xưởng ${i + 1}`}>
                   <ImageWithFallback src={img.thumbnailUrl} alt={`Ảnh xưởng ${a.shopName} ${i + 1}`} ratio="1/1" />
-                </button>
+                </ZoomablePhoto>
               </li>
             ))}
           </ul>

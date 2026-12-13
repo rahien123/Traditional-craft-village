@@ -244,7 +244,7 @@ export default function MapPage() {
 
   return (
     // Bản đồ phủ kín phần màn hình dưới thanh menu (cao khoảng 45px); các bảng điều khiển nổi trên bản đồ.
-    <div className={expanded ? 'fixed inset-0 z-[1200] bg-paper-100' : 'relative h-[calc(100dvh-45px)] min-h-[520px] overflow-hidden bg-paper-100'}>
+    <div className={expanded ? 'fixed inset-0 z-[1200] bg-paper-100' : 'relative isolate h-[calc(100dvh-45px)] min-h-[520px] overflow-hidden bg-paper-100'}>
       <h1 className="sr-only">Bản đồ làng gốm Bát Tràng</h1>
       <MapContainer center={DEFAULT_CENTER} zoom={15} zoomControl={false} ref={mapRef} className="h-full w-full bg-paper-100">
         <TileLayer

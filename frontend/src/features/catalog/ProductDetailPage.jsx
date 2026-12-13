@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getProduct, listProducts } from '../../api/catalog.api.js';
 import { useAsync } from '../../hooks/useAsync.js';
 import ImageWithFallback from '../../components/shared/ImageWithFallback.jsx';
+import ZoomablePhoto from '../../components/shared/ZoomablePhoto.jsx';
 import Lightbox from '../../components/shared/Lightbox.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States.jsx';
 import { formatCurrency } from '../../utils/format.js';
@@ -78,9 +79,11 @@ export default function ProductDetailPage() {
       </nav>
       <div className="grid gap-10 md:grid-cols-[7fr_5fr]">
         <div>
-          <button type="button" className="block w-full rounded-lg bg-paper-100 p-3 md:p-5" onClick={() => setZoom(true)} aria-label="Phóng to ảnh">
-            <ImageWithFallback src={current?.url} alt={title} ratio="1/1" eager className="rounded" />
-          </button>
+          <div className="rounded-lg bg-paper-100 p-3 md:p-5">
+            <ZoomablePhoto key={current?.url} label="Phóng to ảnh" onOpen={() => setZoom(true)}>
+              <ImageWithFallback src={current?.url} alt={title} ratio="1/1" eager className="rounded" />
+            </ZoomablePhoto>
+          </div>
           {images.length > 1 && (
             <ul className="mt-3 grid grid-cols-5 gap-2">
               {images.map((img, i) => (

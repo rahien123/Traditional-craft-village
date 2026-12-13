@@ -54,6 +54,7 @@ export const listProductsQuerySchema = z.object({
  * Validate query phân trang cho #25 GET /products/me.
  */
 export const listMyProductsQuerySchema = z.object({
+  isActive: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
   page: z.coerce
     .number({ invalid_type_error: 'Số trang phải là số nguyên dương' })
     .int('Số trang phải là số nguyên dương')

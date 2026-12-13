@@ -157,7 +157,7 @@ function VirtualVisit({ artisans }) {
   const a = detail.data?.data;
   const spots = a ? spotsFor(a.slug, a.products) : [];
   return (
-    <Section title="Bước vào một gian trưng bày" intro="Chọn một xưởng, kéo để nhìn quanh như đang đứng trong xưởng, bấm vào điểm sáng để xem tác phẩm hoặc nghe giới thiệu.">
+    <Section title="Bước vào một gian trưng bày" intro="Chọn một xưởng, kéo ảnh để nhìn quanh rồi bấm vào từng số để đọc câu chuyện phía sau món gốm hoặc tìm hiểu công việc của người thợ.">
       <div role="tablist" aria-label="Chọn xưởng để tham quan" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {rooms.map((r) => (
           <button
