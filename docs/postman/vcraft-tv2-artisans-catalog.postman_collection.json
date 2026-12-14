@@ -191,20 +191,31 @@
           ]
         },
         {
-          "name": "#25 GET /products/me (Artisan — Own Products incl. Hidden)",
+          "name": "#25 GET /products/me (Artisan — All products incl. hidden)",
           "request": {
             "method": "GET",
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/products/me?page=1&limit=12",
-              "host": ["{{baseUrl}}"],
-              "path": ["products", "me"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "me"
+              ],
               "query": [
-                { "key": "page", "value": "1" },
-                { "key": "limit", "value": "12" }
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "12"
+                }
               ]
             },
-            "description": "List all products owned by the authenticated artisan (including isActive=false) with full editing fields."
+            "description": "Omit isActive to include both states. Run all #25 requests in order as the same artisan to compare filtered totals and IDs when the first page contains all products."
           },
           "event": [
             {
@@ -213,10 +224,286 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Artisan products list returned', () => {",
-                  "  const json = pm.response.json();",
-                  "  pm.expect(json.success).to.eql(true);",
-                  "  pm.expect(json.data).to.be.an('array');",
+                  "const { success, data: products, meta } = pm.response.json();",
+                  "const page = Number(pm.request.url.query.get('page'));",
+                  "const limit = Number(pm.request.url.query.get('limit'));",
+                  "const offset = (page - 1) * limit;",
+                  "pm.test('Pagination and editing fields', () => {",
+                  "  pm.expect(success).to.eql(true);",
+                  "  pm.expect(Array.isArray(products)).to.eql(true);",
+                  "  pm.expect(meta.page).to.eql(page);",
+                  "  pm.expect(meta.limit).to.eql(limit);",
+                  "  pm.expect(Number.isInteger(meta.total) && meta.total >= 0).to.eql(true);",
+                  "  pm.expect(products.length).to.eql(Math.max(0, Math.min(limit, meta.total - offset)));",
+                  "  products.forEach(p => {",
+                  "    pm.expect(typeof p.isActive).to.eql('boolean');",
+                  "    pm.expect(Array.isArray(p.images)).to.eql(true);",
+                  "    pm.expect(['description', 'categoryId', 'batchId'].every(k => k in p)).to.eql(true);",
+                  "  });",
+                  "});",
+                  "const all = meta.total === products.length ? products.map(p => ({id: p.id, isActive: p.isActive})) : null;",
+                  "pm.variables.set('tv2AllProducts', JSON.stringify(all));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#25 GET /products/me (Artisan — Visible products)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/me?isActive=true&page=1&limit=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "isActive",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "Only visible products. The total counts visible products across all pages."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const { success, data: products, meta } = pm.response.json();",
+                  "const page = Number(pm.request.url.query.get('page'));",
+                  "const limit = Number(pm.request.url.query.get('limit'));",
+                  "const offset = (page - 1) * limit;",
+                  "pm.test('Pagination and editing fields', () => {",
+                  "  pm.expect(success).to.eql(true);",
+                  "  pm.expect(Array.isArray(products)).to.eql(true);",
+                  "  pm.expect(meta.page).to.eql(page);",
+                  "  pm.expect(meta.limit).to.eql(limit);",
+                  "  pm.expect(Number.isInteger(meta.total) && meta.total >= 0).to.eql(true);",
+                  "  pm.expect(products.length).to.eql(Math.max(0, Math.min(limit, meta.total - offset)));",
+                  "  products.forEach(p => {",
+                  "    pm.expect(typeof p.isActive).to.eql('boolean');",
+                  "    pm.expect(Array.isArray(p.images)).to.eql(true);",
+                  "    pm.expect(['description', 'categoryId', 'batchId'].every(k => k in p)).to.eql(true);",
+                  "  });",
+                  "});",
+                  "const active = pm.request.url.query.get('isActive') === 'true';",
+                  "pm.test('Products match the selected visibility', () => {",
+                  "  pm.expect(products.every(p => p.isActive === active)).to.eql(true);",
+                  "});",
+                  "const all = JSON.parse(pm.variables.get('tv2AllProducts') || 'null');",
+                  "if (all) {",
+                  "  pm.test('Filtered total and page match the unfiltered list', () => {",
+                  "    const ids = all.filter(p => p.isActive === active).map(p => p.id);",
+                  "    pm.expect(meta.total).to.eql(ids.length);",
+                  "    pm.expect(products.map(p => p.id)).to.eql(ids.slice(offset, offset + limit));",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#25 GET /products/me (Artisan — Hidden products)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/me?isActive=false&page=1&limit=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "isActive",
+                  "value": "false"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "Only hidden products. The total counts hidden products across all pages."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const { success, data: products, meta } = pm.response.json();",
+                  "const page = Number(pm.request.url.query.get('page'));",
+                  "const limit = Number(pm.request.url.query.get('limit'));",
+                  "const offset = (page - 1) * limit;",
+                  "pm.test('Pagination and editing fields', () => {",
+                  "  pm.expect(success).to.eql(true);",
+                  "  pm.expect(Array.isArray(products)).to.eql(true);",
+                  "  pm.expect(meta.page).to.eql(page);",
+                  "  pm.expect(meta.limit).to.eql(limit);",
+                  "  pm.expect(Number.isInteger(meta.total) && meta.total >= 0).to.eql(true);",
+                  "  pm.expect(products.length).to.eql(Math.max(0, Math.min(limit, meta.total - offset)));",
+                  "  products.forEach(p => {",
+                  "    pm.expect(typeof p.isActive).to.eql('boolean');",
+                  "    pm.expect(Array.isArray(p.images)).to.eql(true);",
+                  "    pm.expect(['description', 'categoryId', 'batchId'].every(k => k in p)).to.eql(true);",
+                  "  });",
+                  "});",
+                  "const active = pm.request.url.query.get('isActive') === 'true';",
+                  "pm.test('Products match the selected visibility', () => {",
+                  "  pm.expect(products.every(p => p.isActive === active)).to.eql(true);",
+                  "});",
+                  "const all = JSON.parse(pm.variables.get('tv2AllProducts') || 'null');",
+                  "if (all) {",
+                  "  pm.test('Filtered total and page match the unfiltered list', () => {",
+                  "    const ids = all.filter(p => p.isActive === active).map(p => p.id);",
+                  "    pm.expect(meta.total).to.eql(ids.length);",
+                  "    pm.expect(products.map(p => p.id)).to.eql(ids.slice(offset, offset + limit));",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#25 GET /products/me (Artisan — Hidden products, page 2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/me?isActive=false&page=2&limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "isActive",
+                  "value": "false"
+                },
+                {
+                  "key": "page",
+                  "value": "2"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Filtering precedes pagination. Expect the second hidden product, or an empty page if fewer than two exist."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const { success, data: products, meta } = pm.response.json();",
+                  "const page = Number(pm.request.url.query.get('page'));",
+                  "const limit = Number(pm.request.url.query.get('limit'));",
+                  "const offset = (page - 1) * limit;",
+                  "pm.test('Pagination and editing fields', () => {",
+                  "  pm.expect(success).to.eql(true);",
+                  "  pm.expect(Array.isArray(products)).to.eql(true);",
+                  "  pm.expect(meta.page).to.eql(page);",
+                  "  pm.expect(meta.limit).to.eql(limit);",
+                  "  pm.expect(Number.isInteger(meta.total) && meta.total >= 0).to.eql(true);",
+                  "  pm.expect(products.length).to.eql(Math.max(0, Math.min(limit, meta.total - offset)));",
+                  "  products.forEach(p => {",
+                  "    pm.expect(typeof p.isActive).to.eql('boolean');",
+                  "    pm.expect(Array.isArray(p.images)).to.eql(true);",
+                  "    pm.expect(['description', 'categoryId', 'batchId'].every(k => k in p)).to.eql(true);",
+                  "  });",
+                  "});",
+                  "const active = pm.request.url.query.get('isActive') === 'true';",
+                  "pm.test('Products match the selected visibility', () => {",
+                  "  pm.expect(products.every(p => p.isActive === active)).to.eql(true);",
+                  "});",
+                  "const all = JSON.parse(pm.variables.get('tv2AllProducts') || 'null');",
+                  "if (all) {",
+                  "  pm.test('Filtered total and page match the unfiltered list', () => {",
+                  "    const ids = all.filter(p => p.isActive === active).map(p => p.id);",
+                  "    pm.expect(meta.total).to.eql(ids.length);",
+                  "    pm.expect(products.map(p => p.id)).to.eql(ids.slice(offset, offset + limit));",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "#25 GET /products/me (Artisan — Invalid isActive)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/me?isActive=yes&page=1&limit=12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "isActive",
+                  "value": "yes"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "12"
+                }
+              ]
+            },
+            "description": "Only true and false are valid. Expect HTTP 400 for yes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid isActive returns 400', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().success).to.eql(false);",
                   "});"
                 ]
               }

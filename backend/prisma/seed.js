@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { URL } from 'node:url';
 import bcrypt from 'bcrypt';
 import prisma from '../src/infrastructure/database/prisma.client.js';
 import { getSeedAssetOrPlaceholder } from '../src/infrastructure/storage/image.service.js';
@@ -593,13 +594,20 @@ async function main() {
     { name: 'Đỉnh hạc tam sự men lam cổ', price: 4500000, cat: 'Đồ thờ', isUnique: true },
   ];
 
+  // Thông tin thật cho từng sản phẩm (tên, loại, giá, mô tả, ảnh trong seed-assets/products, lô) theo slug.
+  // Thiếu slug nào thì dùng mẫu chung productTemplates như cũ.
+  const productDetails = JSON.parse(
+    fs.readFileSync(new URL('./seed-trace-products.json', import.meta.url), 'utf8')
+  );
+
   let productCount = 0;
   for (let i = 0; i < activeArtisans.length; i++) {
     const artisan = activeArtisans[i];
 
     for (let j = 0; j < productTemplates.length; j++) {
       productCount++;
-      const tpl = productTemplates[j];
+      const slugKey = `sp-${artisan.profile.slug}-${j + 1}`;
+      const tpl = { ...productTemplates[j], ...(productDetails[slugKey] ?? {}) };
       const prodName = `${tpl.name} - ${artisan.profile.shopName}`;
       const slug = `sp-${artisan.profile.slug}-${j + 1}`;
 
@@ -610,12 +618,23 @@ async function main() {
       if (i === 0 && j < 3) linkedBatchId = batches[0].id;
       if (i === 1 && j < 3) linkedBatchId = batches[1].id;
       if (i === 2 && j < 3) linkedBatchId = batches[2].id;
+      // Sản phẩm có trong seed-trace-products.json thì lấy lô theo batchCode ở đó,
+      // và chỉ gắn khi lô thuộc đúng hộ (BR-04); không ghi lô thì để trống.
+      if (productDetails[slugKey]) {
+        const ownBatch = batches.find(
+          (b) => b.batchCode === tpl.batchCode && b.artisanId === artisan.profile.id
+        );
+        linkedBatchId = ownBatch?.id ?? null;
+      }
 
       // 4 sản phẩm ẩn để test chức năng ẩn / hiện sản phẩm
       const isActive = productCount > 4;
 
       // 12 sản phẩm độc bản
-      const isUnique = tpl.isUnique || productCount % 4 === 0;
+      const isUnique =
+        typeof productDetails[slugKey]?.isUnique === 'boolean'
+          ? productDetails[slugKey].isUnique
+          : tpl.isUnique || productCount % 4 === 0;
 
       const existingProd = await prisma.product.findUnique({
         where: { slug },
@@ -626,9 +645,13 @@ async function main() {
           ? existingProd.images[0]?.url
           : null;
 
+      const productDescription =
+        tpl.description ??
+        `Sản phẩm thủ công cao cấp được chế tác tại ${artisan.profile.shopName}. Sử dụng chất liệu đất tinh luyện, nung trên 1200 độ C, đảm bảo độ bóng đẹp và bền màu theo thời gian.`;
+
       const pImg = await resolveSeedImage({
         existingUrl: existingProdUrl,
-        assetPath: `products/${slug}`,
+        assetPath: tpl.asset ?? `products/${slug}`,
         fallbackTitle: prodName,
         categoryName: catRecord.name,
         bgColor: j % 2 === 0 ? '#B4532A' : '#2F6B5C',
@@ -639,7 +662,7 @@ async function main() {
         update: {
           name: prodName,
           price: tpl.price,
-          description: `Sản phẩm thủ công cao cấp được chế tác tại ${artisan.profile.shopName}. Sử dụng chất liệu đất tinh luyện, nung trên 1200 độ C, đảm bảo độ bóng đẹp và bền màu theo thời gian.`,
+          description: productDescription,
           images: [pImg],
           isUnique,
           isActive,
@@ -653,7 +676,7 @@ async function main() {
           name: prodName,
           slug,
           price: tpl.price,
-          description: `Sản phẩm thủ công cao cấp được chế tác tại ${artisan.profile.shopName}. Sử dụng chất liệu đất tinh luyện, nung trên 1200 độ C, đảm bảo độ bóng đẹp và bền màu theo thời gian.`,
+          description: productDescription,
           images: [pImg],
           isUnique,
           isActive,
