@@ -122,11 +122,11 @@ export default function ArtisanDetailPage() {
 
       {gallery.length > 0 && (
         <Block title="Một góc xưởng">
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 [&>li:first-child]:col-span-2 md:[&>li:first-child]:col-span-1">
             {gallery.map((img, i) => (
               <li key={img.url}>
-                <ZoomablePhoto onOpen={() => setZoom(img.url)} label={`Phóng to ảnh xưởng ${i + 1}`}>
-                  <ImageWithFallback src={img.thumbnailUrl} alt={`Ảnh xưởng ${a.shopName} ${i + 1}`} ratio="1/1" />
+                <ZoomablePhoto onOpen={() => setZoom(img.url)} ratio="4/3" label={`Phóng to ảnh xưởng ${i + 1}`}>
+                  <ImageWithFallback src={img.thumbnailUrl} alt={`Ảnh xưởng ${a.shopName} ${i + 1}`} ratio="4/3" />
                 </ZoomablePhoto>
               </li>
             ))}

@@ -8,9 +8,9 @@ Slug sinh bằng `src/common/utils/slug.util.js`: tiếng Việt bỏ dấu, `ke
 
 | Nhóm | URL | Trang | TV |
 | :--- | :--- | :--- | :---: |
-| Công khai | `/` | Trang chủ Triển lãm số (hero, sản phẩm nổi bật, xưởng đang mở cửa, tin mới) | 2 |
+| Công khai | `/` | Trang chủ Triển lãm số (ngôi làng minh hoạ, xưởng đang mở cửa, tác phẩm độc bản, tham quan, tin mới) | 2 |
 | | `/products` | Danh mục: lọc theo xưởng/phân loại, tìm kiếm gợi ý, phân trang | 2 |
-| | `/products/:slug` | Chi tiết sản phẩm (gallery, xưởng, link truy xuất nếu có lô) | 2 |
+| | `/products/:slug` | Chi tiết sản phẩm (gallery, xưởng; sản phẩm có lô thì hiện nhật ký công đoạn + link truy xuất) | 2 |
 | | `/artisans` | Danh sách xưởng | 2 |
 | | `/artisans/:slug` | Hồ sơ xưởng (câu chuyện, ảnh, chứng nhận, sản phẩm) | 2 |
 | | `/map` | Bản đồ số làng nghề | 2 |
@@ -30,28 +30,29 @@ Trang yêu cầu đăng nhập đi qua `ProtectedRoute`; sai vai trò thì chuy�
 
 ## 2. Bản sắc & Design tokens
 
-Cảm hứng: chất liệu gốm, men, giấy dó. Hạn chế màu mặc định của framework. Khai báo trong `frontend/tailwind.config.js` (Tailwind CSS 3).
+Cảm hứng: men lam trên nền sứ trắng, đất nung tươi. Giao diện sáng, không phủ lớp tối lên ảnh. Hạn chế màu mặc định của framework. Khai báo trong `frontend/tailwind.config.js` (Tailwind CSS 3).
 
 | Token | Giá trị | Dùng cho |
 | :--- | :--- | :--- |
-| `clay-500` | `#B4532A` | Màu chủ đạo (đất nung): nút chính, liên kết nhấn. Chữ trắng trên nền này đạt tương phản ≈ 5:1 |
-| `clay-100` | `#F3DFD5` | Nền nhấn nhẹ, badge |
-| `celadon-700` | `#2F6B5C` | Màu phụ (men ngọc): nút phụ, trạng thái tốt. Chữ trắng đạt ≈ 6:1 |
-| `celadon-100` | `#DCEBE6` | Nền thẻ, badge phụ |
-| `paper-50` | `#FBF7F0` | Nền trang |
-| `paper-100` | `#F6EFE3` | Nền khối (giấy dó) |
-| `ink-900` | `#2B2118` | Chữ chính |
-| `ink-600` | `#5A4A3C` | Chữ phụ |
-| `gold-500` | `#C9A227` | Dấu "Đã xác thực", điểm nhấn nhỏ (không dùng cho chữ nhỏ) |
+| `clay-500` | `#CC4A1D` | Màu chủ đạo (đất nung): nút chính, liên kết nhấn. Chữ trắng trên nền này đạt tương phản ≈ 5:1 |
+| `clay-100` | `#FFE7DB` | Nền nhấn nhẹ, badge |
+| `celadon-700` | `#147A62` | Màu phụ (men ngọc): nút phụ, trạng thái tốt. Chữ trắng đạt ≈ 6:1 |
+| `celadon-100` | `#D9F3EA` | Nền thẻ, badge phụ |
+| `lam-900` / `lam-700` / `lam-500` / `lam-100` | `#17489B` / `#1D5BBF` / `#4C8BEB` / `#E4EFFF` | Men lam (nhận diện): logo, dải hoa văn, chân trang |
+| `paper-50` | `#FCFDFF` | Nền trang |
+| `paper-100` | `#F3F7FC` | Nền khối (trắng xanh men sứ) |
+| `ink-900` | `#1B2A4A` | Chữ chính |
+| `ink-600` | `#4C5B75` | Chữ phụ |
+| `gold-500` | `#F5B52E` | Dấu "Đã xác thực", điểm nhấn nhỏ (không dùng cho chữ nhỏ) |
 | `danger-600` / `success-600` | `#B3261E` / `#2E7D32` | Lỗi / thành công |
 
-> Không dùng chữ trắng trên `celadon-500` (`#5E9C8B`) vì tương phản chỉ ≈ 3:1; dùng `celadon-700` hoặc chữ `ink-900`.
+> Không dùng chữ trắng trên `celadon-500` (`#3DB395`) vì tương phản chỉ ≈ 3:1; dùng `celadon-700` hoặc chữ `ink-900`.
 
-**Chữ (hỗ trợ đủ tiếng Việt):** tiêu đề `Playfair Display` (có chân, 600–700), nội dung `Be Vietnam Pro` (400/500/600). Dùng gói `@fontsource/*` bản có subset `vietnamese` thay vì Google Fonts CDN để **chạy được khi demo không có internet** (VD `@fontsource/be-vietnam-pro/vietnamese-400.css`).
+**Chữ (hỗ trợ đủ tiếng Việt):** tiêu đề và nội dung đều dùng `Be Vietnam Pro` (tiêu đề 700–800, nội dung 400/500/600). Dùng gói `@fontsource/*` bản có subset `vietnamese` thay vì Google Fonts CDN để **chạy được khi demo không có internet** (VD `@fontsource/be-vietnam-pro/vietnamese-400.css`).
 
 **Khoảng cách, bo góc, bóng:** thang 4px (`4, 8, 12, 16, 24, 32, 48`); bo góc `rounded-lg` (8px) cho thẻ, `rounded-full` cho badge/avatar; bóng nhẹ `shadow-sm`, hover `shadow-md`.
 
-**Dấu ấn thương hiệu:** logo vCraft + khẩu hiệu "Tinh hoa làng nghề, muôn phương lan tỏa" ở Header/Footer; huy hiệu "Đã xác thực" (`gold-500`) cho hộ có `verifiedAt`; hoạ tiết nền dùng tiết chế.
+**Dấu ấn thương hiệu:** logo chiếc bình men lam (`components/shared/Brand.jsx`), dải hồi văn và cánh sen (`.band-hoivan`, `.band-sen` trong `index.css`), logo vCraft + khẩu hiệu "Tinh hoa làng nghề, muôn phương lan tỏa" ở Header/Footer; huy hiệu "Đã xác thực" (`gold-500`) cho hộ có `verifiedAt`; hoạ tiết nền dùng tiết chế.
 
 ## 3. Quy tắc hình ảnh (ảnh là trung tâm)
 
@@ -103,7 +104,7 @@ Mục tiêu: có đủ dữ liệu để demo mượt và thấy rõ phân trang
 | Hộ `PENDING` | 1 | `gom.moi@vcraft.vn` để demo Admin duyệt |
 | Buyer | 2 | `buyer@uet.vnu.edu.vn`, `buyer2@uet.vnu.edu.vn` (để chứng minh Buyer này không xem được đơn Buyer kia) |
 | Phân loại | 6 | Bình – lọ, Ấm chén trà, Bát đĩa, Đồ trang trí, Quà tặng, Đồ thờ |
-| Sản phẩm | 48 | 6 sản phẩm/hộ → thấy 4 trang ở `limit=12`; 12 sản phẩm độc bản; 4 sản phẩm đã ẩn |
+| Sản phẩm | 48 | 6 sản phẩm/hộ → thấy 4 trang ở `limit=12`; 5 sản phẩm độc bản (làm tay từng chiếc, không thuộc lô); 4 sản phẩm đã ẩn |
 | Lô sản xuất | 10 | 3 lô "đầy đủ" (5 mốc có ảnh, 2–3 sản phẩm chung lô) dùng để quét QR; các lô còn lại 1–2 mốc |
 | Yêu cầu báo giá | 4 | 1 `DRAFT`; 1 `ARTISANS_BIDDING` có bid của 2 hộ (dự phòng cho demo chốt đơn); 1 `IN_PRODUCTION` đã chia cho 2 hộ; 1 `CANCELLED` |
 | Tin tức | 6 | Đủ 4 loại `NewsCategory` |

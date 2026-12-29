@@ -8,6 +8,18 @@ import { thumbOf } from '../src/common/utils/image.util.js';
 import { ROLES, USER_STATUS } from '../src/common/constants/roles.js';
 import { QUOTE_STATUS, BID_STATUS } from '../src/common/constants/quote-status.js';
 
+/** Ảnh công đoạn dùng thêm cho gallery của từng xưởng (lô của chính xưởng đó). */
+const EXTRA_GALLERY = {
+  'gom-minh-long': ['batches/VCRAFT-K7Q2M9XB-step-2', 'batches/VCRAFT-K7Q2M9XB-step-5'],
+  'gom-huong-giang': ['batches/VCRAFT-R3P8T1WY-step-1', 'batches/VCRAFT-R3P8T1WY-step-2'],
+  'xuong-gom-dinh-do': ['batches/VCRAFT-N4M6V8XZ-step-2', 'batches/VCRAFT-N4M6V8XZ-step-5'],
+  'gom-my-nghe-mai-trang': ['batches/VCRAFT-A2B3C4D5-step-1', 'batches/VCRAFT-A2B3C4D5-step-2'],
+  'gom-co-hoang-hung': ['batches/VCRAFT-E6F7G8H9-step-1', 'batches/VCRAFT-E6F7G8H9-step-2'],
+  'xuong-gom-bao-long': ['batches/VCRAFT-J2K3L4M5-step-1', 'batches/VCRAFT-J2K3L4M5-step-2'],
+  'gom-gia-toc-bich-hop': ['batches/VCRAFT-P6Q7R8S9-step-1', 'batches/VCRAFT-P6Q7R8S9-step-2'],
+  'gom-dieu-khac-tuan-dang': ['batches/VCRAFT-T2U3V4W5-step-1', 'batches/VCRAFT-T2U3V4W5-step-2'],
+};
+
 /**
  * Tái sử dụng ảnh đã có trên đĩa nếu bản ghi cũ đã có ảnh hợp lệ.
  * Nếu chưa có, nạp ảnh từ prisma/seed-assets/ (nếu có) hoặc tự động sinh ảnh WebP dự phòng.
@@ -322,6 +334,14 @@ async function main() {
         ? existingProfile.galleryImages[0]?.url
         : null;
 
+    // Thêm ảnh công đoạn để mục "Một góc xưởng" có 3 ảnh thay vì 1.
+    const extraGallery = [];
+    for (const assetPath of existingProfile ? [] : (EXTRA_GALLERY[def.slug] ?? [])) {
+      extraGallery.push(
+        await getSeedAssetOrPlaceholder({ assetPath, fallbackTitle: def.shopName })
+      );
+    }
+
     const galleryImg1 = await resolveSeedImage({
       existingUrl: existingGalleryUrl,
       assetPath: `artisans/${def.slug}-gallery-1`,
@@ -355,7 +375,7 @@ async function main() {
         isOpenForVisit: def.isOpenForVisit,
         openingHours: def.openingHours,
         coverImage: coverImg.url,
-        galleryImages: [galleryImg1],
+        galleryImages: [galleryImg1, ...extraGallery],
         certificates: def.verified
           ? [
               {
@@ -418,7 +438,7 @@ async function main() {
     {
       artisanId: activeArtisans[1].profile.id, // gom.huonggiang
       batchCode: 'VCRAFT-R3P8T1WY',
-      title: 'Lô bình hút tài lộc men rạn cổ',
+      title: 'Lô bình vôi và lư hương tháng 10/2026',
       story:
         'Sử dụng đất sét phù sa sông Hồng pha tro trấu, tạo vân rạn tự nhiên theo lối cổ truyền.',
       startDate: new Date('2026-10-15'),
@@ -429,7 +449,7 @@ async function main() {
           name: 'Chọn phù sa & luyện đất',
           desc: 'Đất phù sa phơi sương 30 ngày trước khi nghiền',
         },
-        { step: 2, name: 'Đổ rót & tạo phôi bình', desc: 'Định hình bình tài lộc cổ thắt eo' },
+        { step: 2, name: 'Đổ rót & tạo phôi bình', desc: 'Định hình thân bình vôi và lư hương' },
         {
           step: 3,
           name: 'Vẽ hoạ tiết men lam tứ quý',
@@ -469,9 +489,9 @@ async function main() {
     {
       artisanId: activeArtisans[4].profile.id,
       batchCode: 'VCRAFT-E6F7G8H9',
-      title: 'Lô lọ lục bình men hoàng lưu',
+      title: 'Lô lục bình men rạn đắp nổi',
       startDate: new Date('2026-11-12'),
-      fullLogs: [{ step: 1, name: 'Chuốt phôi bình cao 1m6', desc: 'Ghép 3 đoạn thân bình' }],
+      fullLogs: [{ step: 1, name: 'Chuốt phôi thân bình', desc: 'Ghép 3 đoạn thân bình' }],
     },
     {
       artisanId: activeArtisans[5].profile.id,
@@ -492,7 +512,7 @@ async function main() {
     {
       artisanId: activeArtisans[7].profile.id,
       batchCode: 'VCRAFT-T2U3V4W5',
-      title: 'Lô tượng thiền sư gốm mộc',
+      title: 'Lô tượng Di Lặc men rạn',
       startDate: new Date('2026-11-02'),
       fullLogs: [
         { step: 1, name: 'Đắp tay chi tiết diện tượng', desc: 'Nghệ nhân điêu khắc biểu cảm' },
@@ -534,7 +554,14 @@ async function main() {
       },
     });
 
+    // Rải các mốc đều từ ngày bắt đầu đến ngày hoàn thành (lô đang làm: cách nhau 3 ngày).
+    const DAY = 24 * 3600 * 1000;
+    const stepGap = b.completedDate
+      ? (b.completedDate - b.startDate) / Math.max(b.fullLogs.length - 1, 1)
+      : 3 * DAY;
+
     for (const log of b.fullLogs) {
+      const loggedAt = new Date(b.startDate.getTime() + (log.step - 1) * stepGap);
       const existingLog = await prisma.productionLog.findUnique({
         where: {
           batchId_stepOrder: {
@@ -563,6 +590,7 @@ async function main() {
         update: {
           stageName: log.name,
           description: log.desc,
+          loggedAt,
           imageUrl: logImg.url,
           thumbnailUrl: logImg.thumbnailUrl,
         },
@@ -571,6 +599,7 @@ async function main() {
           stepOrder: log.step,
           stageName: log.name,
           description: log.desc,
+          loggedAt,
           imageUrl: logImg.url,
           thumbnailUrl: logImg.thumbnailUrl,
         },
@@ -581,7 +610,7 @@ async function main() {
   }
 
   // =========================================================================
-  // 5. Sản phẩm (48 sản phẩm: 6 sp/hộ x 8 hộ ACTIVE; 12 độc bản, 4 đã ẩn)
+  // 5. Sản phẩm (48 sản phẩm: 6 sp/hộ x 8 hộ ACTIVE; 5 độc bản, 4 đã ẩn)
   // =========================================================================
   console.log('5. Creating 48 sample products with batches and categories...');
 
@@ -630,7 +659,7 @@ async function main() {
       // 4 sản phẩm ẩn để test chức năng ẩn / hiện sản phẩm
       const isActive = productCount > 4;
 
-      // 12 sản phẩm độc bản
+      // Độc bản: chỉ món nặn, đắp hoặc vẽ tay từng chiếc, không thuộc lô nào
       const isUnique =
         typeof productDetails[slugKey]?.isUnique === 'boolean'
           ? productDetails[slugKey].isUnique
@@ -690,48 +719,56 @@ async function main() {
   // =========================================================================
   console.log('6. Creating 6 community news posts...');
 
+  // Bốn tin đầu tóm tắt từ báo chí, có ghi nguồn và ngày đăng. Hai tin cuối là thông báo mẫu,
+  // số liệu do Ban quản lý nhập khi dùng thật.
   const newsItems = [
     {
-      title: 'Cập nhật biến động giá đất sét trắng và cao lanh Quý 4/2026',
-      slug: 'gia-dat-set-trang-quy-4-2026',
-      category: 'MATERIAL_PRICE',
-      content:
-        'Ban Quản lý thông báo bảng giá vật liệu đầu vào dành cho các hộ hội viên. Giá đất sét trắng tinh lọc hiện dao động từ 1.800.000đ/tấn, cao lanh nguyên chất 2.200.000đ/tấn. Đề nghị các hộ lập kế hoạch nhập liệu sớm chuẩn bị cho đơn hàng Tết.',
-    },
-    {
-      title: 'Bảng giá men tự nhiên và oxit kim loại tháng 11',
-      slug: 'bang-gia-men-tu-nhien-thang-11',
-      category: 'MATERIAL_PRICE',
-      content:
-        'Nhà cung ứng vật liệu làng nghề cập nhật giá men ngọc, men lam và phụ gia chống nứt. Chi tiết liên hệ văn phòng HTX để nhận báo giá chiết khấu tập thể.',
-    },
-    {
-      title: 'Thông báo lịch cúp điện định kỳ phục vụ bảo trì trạm biến áp',
-      slug: 'lich-cup-dien-bao-tri-tram-bien-ap',
-      category: 'POWER_OUTAGE',
-      content:
-        'Điện lực Gia Lâm thông báo lịch ngừng cung cấp điện khu vực Xóm 2 và Xóm 3 từ 07:00 đến 12:00 ngày 30/11/2026. Các hộ vận hành lò nung điện chú ý lịch trình để điều chỉnh mẻ nung an toàn.',
-    },
-    {
-      title: 'Chính sách hỗ trợ vay vốn ưu đãi 5% chuyển đổi lò nung sạch',
-      slug: 'chinh-sach-vay-von-lo-nung-sach',
-      category: 'SUPPORT_POLICY',
-      content:
-        'UBND Thành phố phối hợp Ngân hàng Chính sách triển khai gói tín dụng xanh 50 tỷ đồng hỗ trợ các hộ gia đình chuyển đổi sang lò gas và lò điện thân thiện với môi trường, hạn chế khí thải.',
-    },
-    {
-      title: 'Hỗ trợ 100% kinh phí gian hàng Triển lãm Làng nghề Quốc tế 2027',
-      slug: 'ho-tro-kinh-phi-gian-hang-2027',
-      category: 'SUPPORT_POLICY',
-      content:
-        'Chương trình xúc tiến thương mại tài trợ gian hàng cho 10 hộ có sản phẩm đạt chứng nhận OCOP 4 sao tham gia hội chợ triển lãm tại Trung tâm Triển lãm Giảng Võ.',
-    },
-    {
-      title: 'Phát động Hội thi thợ giỏi Bàn tay vàng gốm sứ 2026',
-      slug: 'hoi-thi-tho-gioi-ban-tay-vang-2026',
+      title: 'Thí sinh Tiếng hát Hà Nội 2026 học làm gốm tại Lò Bầu cổ Bát Tràng',
+      slug: 'tieng-hat-ha-noi-2026-lam-gom-bat-trang',
       category: 'GENERAL',
+      publishedAt: new Date('2026-12-12'),
       content:
-        'Chào mừng ngày truyền thống làng nghề, Ban tổ chức phát động cuộc thi tay nghề vuốt gốm và vẽ men cho các thợ trẻ dưới 35 tuổi. Giải thưởng lớn gồm cúp Bàn tay vàng và tiền mặt 30 triệu đồng.',
+        'Chiều 12/12/2026, các thí sinh vòng chung kết Tiếng hát Hà Nội 2026 đến Lò Bầu cổ Bát Tràng nghe kể lịch sử làng nghề, ngồi bàn xoay và gặp gỡ nghệ nhân.\n\nNguồn: Công Luận, https://congluan.vn/giong-ca-tre-tieng-hat-ha-noi-2026-tim-hieu-di-san-lang-gom-bat-trang-post370914.html\nHình minh họa do nhóm vẽ.',
+    },
+    {
+      title: 'Hà Nội phổ biến chính sách hỗ trợ bảo hộ thương hiệu làng nghề',
+      slug: 'ho-tro-so-huu-tri-tue-lang-nghe-2026',
+      category: 'SUPPORT_POLICY',
+      publishedAt: new Date('2026-12-02'),
+      content:
+        'Ngày 02/12/2026, Sở Nông nghiệp và Môi trường Hà Nội giới thiệu chính sách theo Quyết định 160/2026/QĐ-UBND, trong đó có hỗ trợ tới 1,5 tỷ đồng để khai thác tài sản trí tuệ gắn với địa danh. Hộ quan tâm nên đọc văn bản gốc để biết điều kiện.\n\nNguồn: Hanoi Creative City, https://hanoicreativecity.com/khi-ten-lang-nghe-tro-thanh-tai-san-ha-noi-mo-co-che-ho-tro-den-15-ty-dong/\nHình minh họa do nhóm vẽ.',
+    },
+    {
+      title: 'Bát Tràng góp mặt ở Festival làng nghề toàn cầu lần thứ nhất',
+      slug: 'festival-lang-nghe-toan-cau-2026',
+      category: 'GENERAL',
+      publishedAt: new Date('2026-11-13'),
+      content:
+        'Festival Bảo tồn và Phát triển làng nghề toàn cầu diễn ra ngày 13–16/11/2026 tại Hoàng thành Thăng Long, một số hoạt động tổ chức ở Trung tâm Tinh hoa Làng nghề Việt (Bát Tràng). Bát Tràng là một trong bốn làng nghề Hà Nội thuộc mạng lưới Thành phố Thủ công Sáng tạo của Hội đồng Thủ công Thế giới.\n\nNguồn: Cổng thông tin Hà Nội, https://hanoi.gov.vn/tin-tuc-su-kien-noi-bat/khai-mac-festival-bao-ton-va-phat-trien-lang-nghe-toan-cau-lan-thu-nhat-nam-2026-4261113225603024.htm\nHình minh họa do nhóm vẽ.',
+    },
+    {
+      title: 'Hà Nội hướng dẫn thủ tục nhận hỗ trợ cho nghệ nhân và cơ sở làng nghề',
+      slug: 'thu-tuc-ho-tro-lang-nghe-quyet-dinh-104-2026',
+      category: 'SUPPORT_POLICY',
+      publishedAt: new Date('2026-07-25'),
+      content:
+        'Quyết định 104/2026/QĐ-UBND nêu trình tự thực hiện Nghị quyết 49/2025/NQ-HĐND, có hiệu lực từ 01/01/2026. Mức hỗ trợ một lần là 40 triệu đồng cho Nghệ nhân nhân dân, 30 triệu đồng cho Nghệ nhân ưu tú và 20 triệu đồng cho Nghệ nhân Hà Nội. Hồ sơ do UBND cấp xã tiếp nhận.\n\nNguồn: Báo Đầu tư, https://baodautu.vn/ha-noi-mo-duong-cho-lang-nghe-tiep-can-chinh-sach-ho-tro-d651912.html\nHình minh họa do nhóm vẽ.',
+    },
+    {
+      title: '[Mẫu] Bảng giá đất sét trắng và cao lanh',
+      slug: 'mau-bang-gia-dat-set-cao-lanh',
+      category: 'MATERIAL_PRICE',
+      publishedAt: new Date('2026-07-02'),
+      content:
+        'Đây là thông báo mẫu, chưa phải giá thật. Ban quản lý nhập giá theo báo giá mới nhất của nhà cung cấp và ghi rõ ngày áp dụng.',
+    },
+    {
+      title: '[Mẫu] Lịch cúp điện bảo trì trạm biến áp',
+      slug: 'mau-lich-cup-dien-bao-tri',
+      category: 'POWER_OUTAGE',
+      publishedAt: new Date('2026-07-01'),
+      content:
+        'Đây là thông báo mẫu, chưa phải lịch thật. Ban quản lý nhập khu vực và khung giờ theo thông báo của điện lực để các hộ dùng lò điện sắp xếp mẻ nung.',
     },
   ];
 
@@ -755,6 +792,7 @@ async function main() {
         title: n.title,
         content: n.content,
         category: n.category,
+        publishedAt: n.publishedAt,
       },
       create: {
         authorId: adminUser.id,
@@ -762,6 +800,7 @@ async function main() {
         slug: n.slug,
         category: n.category,
         content: n.content,
+        publishedAt: n.publishedAt,
         imageUrl: newsImg.url,
       },
     });

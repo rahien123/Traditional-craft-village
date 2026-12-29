@@ -8,6 +8,7 @@ import Lightbox from '../../components/shared/Lightbox.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States.jsx';
 import { formatCurrency } from '../../utils/format.js';
 import { thumbOf } from '../../utils/image.js';
+import BatchJourney from '../batches/BatchJourney.jsx';
 import { workTitle } from './exhibit.js';
 import ProductCard from './ProductCard.jsx';
 
@@ -37,7 +38,7 @@ function Provenance({ batch }) {
         <>
           <p className="mt-2 text-sm text-ink-900">Làm trong <span className="font-semibold">{/^lô /i.test(batch.title) ? batch.title.replace(/^Lô/, 'lô') : `lô ${batch.title}`}</span>. Nhật ký lô ghi lại từng công đoạn tại xưởng, từ chọn đất, tạo dáng đến ra lò, kèm ảnh chụp.</p>
           <p className="mt-3 text-sm text-ink-600">Mã lô <span className="font-semibold tracking-wide text-ink-900">{batch.batchCode}</span></p>
-          <Link to={`/trace/${batch.batchCode}`} className="btn-secondary mt-4 w-full sm:w-auto">Xem nhật ký sản xuất</Link>
+          <a href="#nhat-ky" className="btn-secondary mt-4 w-full sm:w-auto">Xem nhật ký sản xuất</a>
         </>
       ) : (
         <p className="mt-2 text-sm text-ink-600">Tác phẩm này chưa gắn với lô sản xuất nên chưa có nhật ký công đoạn.</p>
@@ -75,7 +76,7 @@ export default function ProductDetailPage() {
       <nav aria-label="Đường dẫn" className="mb-4 text-sm text-ink-600">
         <Link to="/products" className="inline-flex min-h-[44px] items-center underline underline-offset-4">Tác phẩm</Link>
         <span aria-hidden> / </span>
-        <Link to={`/products?categoryId=${p.category?.id}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4">{p.category?.name}</Link>
+        <Link to={`/products?view=loai&categoryId=${p.category?.id}`} className="inline-flex min-h-[44px] items-center underline underline-offset-4">{p.category?.name}</Link>
       </nav>
       <div className="grid gap-10 md:grid-cols-[7fr_5fr]">
         <div>
@@ -108,7 +109,7 @@ export default function ProductDetailPage() {
           {p.isUnique && (
             <p className="mt-5 flex items-start gap-3 rounded-lg border border-gold-500/60 bg-white p-4 text-sm">
               <span aria-hidden className="mt-1 h-2.5 w-2.5 shrink-0 rotate-45 bg-gold-500" />
-              <span><span className="font-semibold">Tác phẩm độc bản.</span> Chỉ có một chiếc, nghệ nhân không làm lại theo mẫu này.</span>
+              <span><span className="font-semibold">Tác phẩm độc bản.</span> Theo khai báo của xưởng, món này làm tay và chỉ có một chiếc.</span>
             </p>
           )}
 
@@ -133,6 +134,7 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
+      {p.batch?.batchCode && <BatchJourney batchCode={p.batch.batchCode} />}
       <SameRoom artisan={p.artisan} currentId={p.id} />
       <Lightbox image={zoom ? current?.url : null} alt={title} onClose={() => setZoom(false)} />
     </div>
