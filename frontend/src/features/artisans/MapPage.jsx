@@ -30,7 +30,7 @@ const scopeFromParam = (v) => (v === SCOPE_PARAM.all ? 'all' : 'visit');
 
 function fitPlaces(map, places) {
   if (!map || places.length === 0) return;
-  // Chừa chỗ cho các bảng nổi (giống cách tính khoảng chừa ở bản đồ dự án thương mại điện tử):
+  // Chừa chỗ cho các bảng nổi để ghim không bị che:
   // máy tính có bảng trái 340px, điện thoại có ngăn đáy chiếm gần nửa màn hình.
   const { x: w, y: h } = map.getSize();
   const pad = w >= 1024
@@ -243,8 +243,8 @@ export default function MapPage() {
   if (error) return <div className="mx-auto max-w-xl px-4 py-12"><ErrorState error={error} onRetry={reload} /></div>;
 
   return (
-    // Bản đồ phủ kín phần màn hình dưới thanh menu (cao khoảng 45px); các bảng điều khiển nổi trên bản đồ.
-    <div className={expanded ? 'fixed inset-0 z-[1200] bg-paper-100' : 'relative isolate h-[calc(100dvh-45px)] min-h-[520px] overflow-hidden bg-paper-100'}>
+    // Bản đồ phủ kín phần màn hình dưới thanh menu (--header-h trong index.css); các bảng điều khiển nổi trên bản đồ.
+    <div className={expanded ? 'fixed inset-0 z-[1200] bg-paper-100' : 'relative isolate h-[calc(100dvh-var(--header-h))] min-h-[520px] overflow-hidden bg-paper-100'}>
       <h1 className="sr-only">Bản đồ làng gốm Bát Tràng</h1>
       <MapContainer center={DEFAULT_CENTER} zoom={15} zoomControl={false} ref={mapRef} className="h-full w-full bg-paper-100">
         <TileLayer

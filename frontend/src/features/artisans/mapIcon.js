@@ -13,7 +13,7 @@ export const DEFAULT_CENTER = [20.9738, 105.9115]; // Bát Tràng
 export const hasCoords = (a) => a.latitude != null && a.longitude != null;
 
 /** Ghim tròn theo trạng thái đón khách (màu khớp VisitStatus): đang mở / nhận khách nhưng đã đóng / chưa nhận khách. */
-const PIN_COLORS = { now: '#2F6B5C', later: '#B4532A', off: '#A89A88' };
+const PIN_COLORS = { now: '#147A62', later: '#CC4A1D', off: '#A89A88' };
 const statusIcons = {};
 export function statusIcon(tone) {
   statusIcons[tone] ??= L.divIcon({

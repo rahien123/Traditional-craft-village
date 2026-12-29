@@ -59,17 +59,17 @@ export default function ShowroomViewer({ artisan, spots, className = '' }) {
   const current = active != null ? spots[active] : null;
 
   return (
-    <section aria-label={`Tham quan gian trưng bày ${artisan.shopName}`} className={`relative overflow-hidden rounded-lg bg-ink-900 text-paper-50 ${className}`}>
+    <section aria-label={`Tham quan gian trưng bày ${artisan.shopName}`} className={`relative overflow-hidden rounded-2xl bg-lam-100 ${className}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 p-3">
         <div>
-          <p className="text-sm text-paper-200">Tham quan gian trưng bày</p>
+          <p className="text-sm text-ink-600">Tham quan gian trưng bày</p>
           <p className="font-display text-xl font-semibold">{artisan.shopName}</p>
         </div>
         {spots.length > 1 && (
           <button
             type="button"
             onClick={() => scrollToSpot(active == null ? 0 : (active + 1) % spots.length)}
-            className="btn bg-paper-50 text-ink-900 shadow-md hover:bg-paper-100"
+            className="btn bg-lam-700 text-white hover:bg-lam-900"
           >
             {active == null ? 'Bắt đầu tham quan' : `Điểm tiếp theo (${active + 1}/${spots.length})`}
           </button>
@@ -112,7 +112,7 @@ export default function ShowroomViewer({ artisan, spots, className = '' }) {
               style={{ left: `${s.x}%`, top: `${s.y}%` }}
             >
               <span aria-hidden className="absolute h-8 w-8 rounded-full bg-paper-50/40 motion-safe:animate-ping" />
-              <span aria-hidden className={`relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-paper-50 text-xs font-bold shadow-md transition ${active === i ? 'bg-clay-500' : 'bg-ink-900/60 group-hover:bg-clay-500'}`}>
+              <span aria-hidden className={`relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-paper-50 text-xs font-bold shadow-md transition ${active === i ? 'bg-clay-500 text-white' : 'bg-lam-700 text-white group-hover:bg-clay-500'}`}>
                 {i + 1}
               </span>
             </button>
@@ -121,7 +121,7 @@ export default function ShowroomViewer({ artisan, spots, className = '' }) {
       </div>
 
       {tourImage && (
-        <p className="px-3 py-2 text-xs text-paper-200">
+        <p className="px-3 py-2 text-xs text-ink-600">
           Ảnh minh họa gốm Bát Tràng · <a className="underline" href={`https://commons.wikimedia.org/wiki/File:${tourImage.source}`} target="_blank" rel="noreferrer">{tourImage.author}</a>
           {' · '}<a className="underline" href={`https://creativecommons.org/licenses/by-sa/${tourImage.license}/`} target="_blank" rel="noreferrer">CC BY-SA {tourImage.license}</a> · Đã cắt và chỉnh màu
         </p>

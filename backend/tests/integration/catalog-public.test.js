@@ -122,13 +122,13 @@ describe('Integration Test: Catalog Public APIs (#23, #24, #26)', () => {
   });
 
   it('#26 GET /api/v1/products/:slug returns product detail with category, artisan, and batch', async () => {
-    // Trong seed, sản phẩm gắn lô đầy đủ của gom.huonggiang là sp-gom-huong-giang-1 (isActive=true)
-    const res = await fetch(`${baseUrl}/api/v1/products/sp-gom-huong-giang-1`);
+    // Trong seed, sản phẩm gắn lô đầy đủ của gom.huonggiang là sp-gom-huong-giang-6 (isActive=true)
+    const res = await fetch(`${baseUrl}/api/v1/products/sp-gom-huong-giang-6`);
     assert.strictEqual(res.status, 200);
 
     const body = await res.json();
     assert.strictEqual(body.success, true);
-    assert.strictEqual(body.data.slug, 'sp-gom-huong-giang-1');
+    assert.strictEqual(body.data.slug, 'sp-gom-huong-giang-6');
     assert.strictEqual(body.data.isActive, true);
     assert.ok(Array.isArray(body.data.images));
     assert.ok(body.data.category?.slug);
