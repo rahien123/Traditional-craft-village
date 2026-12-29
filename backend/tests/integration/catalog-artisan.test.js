@@ -106,6 +106,23 @@ describe('Integration Test: Catalog Artisan APIs (#25, #27, #28, #29)', () => {
     assert.ok('createdAt' in item);
   });
 
+  it('#25 filters before pagination and counts only matching products of the current artisan', async () => {
+    const headers = { Cookie: authCookie(artisan1) };
+    const url = `${baseUrl}/api/v1/products/me`;
+    const all = await (await fetch(url, { headers })).json();
+    for (const active of [false, true]) {
+      const expected = all.data.filter((p) => p.isActive === active);
+      assert.ok(expected.length >= 2);
+      const response = await fetch(`${url}?isActive=${active}&page=2&limit=1`, { headers });
+      assert.equal(response.status, 200);
+      const { data, meta } = await response.json();
+      assert.equal(meta.total, expected.length);
+      assert.deepEqual(data.map((p) => p.id), [expected[1].id]);
+    }
+    const invalid = await fetch(`${url}?isActive=yes`, { headers });
+    assert.equal(invalid.status, 400);
+  });
+
   it('#27 POST /api/v1/products creates a product linked to own batch and rejects foreign batch (404) or missing category (400)', async () => {
     // Foreign batchId must fail with 404 (BR-04)
     const foreignBatchRes = await fetch(`${baseUrl}/api/v1/products`, {

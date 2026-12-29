@@ -1,0 +1,399 @@
+{
+  "sp-gom-minh-long-1": {
+    "name": "Lọ hoa men lam Bát Tràng",
+    "cat": "Bình – lọ",
+    "price": 650000,
+    "isUnique": false,
+    "asset": "products/sp-gom-minh-long-1",
+    "description": "Bình lọ thủ công, tạo dáng và trang trí tại xưởng."
+  },
+  "sp-gom-minh-long-2": {
+    "name": "Ấm men lam dáng tròn",
+    "cat": "Ấm chén trà",
+    "price": 780000,
+    "isUnique": false,
+    "asset": "products/am-men-lam-tran",
+    "description": "Đồ trà thủ công, thân mỏng, men phủ đều. Ảnh minh họa: hiện vật gốm Việt Nam tại Bảo tàng Mỹ thuật Việt Nam (Hà Nội)."
+  },
+  "sp-gom-minh-long-3": {
+    "name": "Đĩa men lam vẽ cá chép",
+    "cat": "Bát đĩa",
+    "price": 1200000,
+    "isUnique": true,
+    "asset": "products/dia-men-lam-ca-chep",
+    "description": "Bát đĩa gốm dùng hằng ngày hoặc trưng bày. Ảnh minh họa: đĩa gốm men lam thời Lê sơ, vùng châu thổ sông Hồng."
+  },
+  "sp-gom-minh-long-4": {
+    "name": "Ống bút men lam vẽ mây",
+    "cat": "Quà tặng",
+    "price": 350000,
+    "isUnique": false,
+    "asset": "products/ong-but-men-lam",
+    "description": "Quà tặng gốm nhỏ gọn, phù hợp làm lưu niệm. Ảnh minh họa: hiện vật gốm Việt Nam tại Bảo tàng Mỹ thuật Việt Nam (Hà Nội)."
+  },
+  "sp-gom-minh-long-5": {
+    "name": "Đôi chén trà men ngọc",
+    "cat": "Ấm chén trà",
+    "price": 280000,
+    "isUnique": false,
+    "asset": "products/chen-tra-men-ngoc",
+    "batchCode": "VCRAFT-K7Q2M9XB",
+    "description": "Đồ trà thủ công, thân mỏng, men phủ đều. Thuộc lô sản xuất có nhật ký truy xuất qua mã QR. Ảnh minh họa: hiện vật gốm Việt Nam tại Bảo tàng Mỹ thuật Việt Nam (Hà Nội)."
+  },
+  "sp-gom-minh-long-6": {
+    "name": "Đĩa men ngọc khắc hoa sen",
+    "cat": "Bát đĩa",
+    "price": 450000,
+    "isUnique": false,
+    "asset": "products/dia-men-ngoc-hoa-sen",
+    "batchCode": "VCRAFT-K7Q2M9XB",
+    "description": "Bát đĩa gốm dùng hằng ngày hoặc trưng bày. Thuộc lô sản xuất có nhật ký truy xuất qua mã QR. Ảnh minh họa: hiện vật gốm Việt Nam tại Bảo tàng Mỹ thuật Việt Nam (Hà Nội)."
+  },
+  "sp-gom-huong-giang-1": {
+    "name": "Bình men lam vẽ chim và mẫu đơn",
+    "cat": "Bình – lọ",
+    "price": 3200000,
+    "isUnique": true,
+    "asset": "products/binh-chim-mau-don-met",
+    "batchCode": "VCRAFT-R3P8T1WY",
+    "description": "Bình lọ thủ công, tạo dáng và trang trí tại xưởng. Thuộc lô sản xuất có nhật ký truy xuất qua mã QR. Ảnh minh họa: hiện vật gốm Việt Nam trong bộ sưu tập The Metropolitan Museum of Art."
+  },
+  "sp-gom-huong-giang-2": {
+    "name": "Ấm men rạn dáng bí",
+    "cat": "Ấm chén trà",
+    "price": 850000,
+    "isUnique": false,
+    "asset": "products/am-men-ran-ly",
+    "description": "Đồ trà thủ công, thân mỏng, men phủ đều. Ảnh minh họa: hiện vật gốm Việt Nam tại Bảo tàng Mỹ thuật Việt Nam (Hà Nội)."
+  },
+  "sp-gom-huong-giang-3": {
+    "name": "Bát men ngọc khắc hoa",
+    "cat": "Bát đĩa",
+    "price": 320000,
+    "isUnique": false,
+    "asset": "products/sp-xuong-gom-dinh-do-3",
+    "batchCode": "VCRAFT-B2C3D4E5",
+    "description": "Bát đĩa gốm dùng hằng ngày hoặc trưng bày. Thuộc lô sản xuất có nhật ký truy xuất qua mã QR. Ảnh minh họa: hiện vật gốm Việt Nam tại Bảo tàng Mỹ thuật Việt Nam (Hà Nội)."
+  },
+  "sp-gom-huong-giang-4": {
+    "name": "Cóc ngậm tiền men màu",
+    "cat": "Đồ trang trí",
+    "price": 680000,
+    "isUnique": false,
+    "asset": "products/coc-ngam-tien",
+    "description": "Đồ gốm trang trí làm thủ công, mỗi chiếc có nét riêng."
+  },
+  "sp-gom-huong-giang-5": {
+    "name": "Bình vôi tài lộc men rạn",
+    "cat": "Quà tặng",
+    "price": 350000,
+    "isUnique": false,
+    "asset": "products/binh-voi-men-ran-quai-may",
+    "batchCode": "VCRAFT-R3P8T1WY",
+    "description": "Bình vôi dáng tròn, quai uốn hình mây, men rạn xanh xám. Người Việt xưa coi bình vôi là vật giữ lộc trong nhà. Ảnh minh họa: hiện vật gốm Việt Nam."
+  },
+  "sp-gom-huong-giang-6": {
+    "name": "Lư hương men lam vẽ mây",
+    "cat": "Đồ thờ",
+    "price": 1500000,
+    "isUnique": false,
+    "asset": "products/lu-huong-men-lam-bat-trang",
+    "batchCode": "VCRAFT-R3P8T1WY",
+    "description": "Đồ thờ gốm theo kiểu dáng truyền thống. Thuộc lô sản xuất có nhật ký truy xuất qua mã QR. Ảnh minh họa: hiện vật gốm Việt Nam tại Bảo tàng Mỹ thuật Việt Nam (Hà Nội)."
+  },
+  "sp-xuong-gom-dinh-do-1": {
+    "name": "Bình gốm sành nâu dáng cao",
+    "cat": "Bình – lọ",
+    "price": 950000,
+    "isUnique": false,
+    "asset": "products/binh-gom-phu-lang",
+    "description": "Bình lọ thủ công, tạo dáng và trang trí tại xưởng. Thuộc lô sản xuất có nhật ký truy xuất qua mã QR. Ảnh minh họa: gốm sành nâu làng Phù Lãng (Bắc Ninh)."
+  },
+  "sp-xuong-gom-dinh-do-2": {
+    "name": "Chén chân cao vẽ rồng",
+    "cat": "Ấm chén trà",
+    "price": 420000,
+    "isUnique": false,
+    "asset": "products/chen-chan-cao-rong-cma",
+    "description": "Đồ trà thủ công, thân mỏng, men phủ đều. Ảnh minh họa: hiện vật gốm Việt Nam trong bộ sưu tập Cleveland Museum of Art.",
+    "batchCode": "VCRAFT-N4M6V8XZ"
+  },
+  "sp-xuong-gom-dinh-do-3": {
+    "name": "Đĩa men lam vẽ hoa",
+    "cat": "Bát đĩa",
+    "price": 650000,
+    "isUnique": false,
+    "asset": "products/dia-men-lam-chu-dau",
+    "description": "Bát đĩa gốm dùng hằng ngày hoặc trưng bày. Ảnh minh họa: đĩa gốm Chu Đậu (Hải Dương).",
+    "batchCode": "VCRAFT-N4M6V8XZ"
+  },
+  "sp-xuong-gom-dinh-do-4": {
+    "name": "Nghê đất nung",
+    "cat": "Đồ trang trí",
+    "price": 2400000,
+    "isUnique": true,
+    "asset": "products/nghe-dat-nung",
+    "description": "Đồ gốm trang trí làm thủ công, mỗi chiếc có nét riêng. Ảnh minh họa: hiện vật gốm Việt Nam tại Bảo tàng Mỹ thuật Việt Nam (Hà Nội)."
+  },
+  "sp-xuong-gom-dinh-do-5": {
+    "name": "Heo đất tiết kiệm",
+    "cat": "Quà tặng",
+    "price": 150000,
+    "isUnique": false,
+    "asset": "products/heo-dat-tiet-kiem",
+    "description": "Quà tặng gốm nhỏ gọn, phù hợp làm lưu niệm."
+  },
+  "sp-xuong-gom-dinh-do-6": {
+    "name": "Lư hương đất nung chạm rồng",
+    "cat": "Đồ thờ",
+    "price": 3800000,
+    "isUnique": true,
+    "asset": "products/lu-huong-tho-ha",
+    "description": "Đồ thờ gốm theo kiểu dáng truyền thống. Thuộc lô sản xuất có nhật ký truy xuất qua mã QR. Ảnh minh họa: hiện vật gốm Việt Nam tại Bảo tàng Mỹ thuật Việt Nam (Hà Nội)."
+  },
+  "sp-gom-my-nghe-mai-trang-1": {
+    "name": "Hũ men lục có nắp",
+    "cat": "Bình – lọ",
+    "price": 1100000,
+    "isUnique": false,
+    "asset": "products/hu-men-luc-met",
+    "description": "Bình lọ thủ công, tạo dáng và trang trí tại xưởng. Ảnh minh họa: hiện vật gốm Việt Nam trong bộ sưu tập The Metropolitan Museum of Art."
+  },
+  "sp-gom-my-nghe-mai-trang-2": {
+    "name": "Ấm tử sa dáng tròn",
+    "cat": "Ấm chén trà",
+    "price": 1250000,
+    "isUnique": true,
+    "asset": "products/am-tu-sa-dang-tron",
+    "batchCode": "VCRAFT-A2B3C4D5",
+    "description": "Ấm đất tử sa màu nâu đỏ, không phủ men, dáng tròn, quai cong. Đất càng dùng càng lên nước bóng. Ảnh minh họa: ấm tử sa trong bộ sưu tập Vương Hồng Sển, Bảo tàng Lịch sử TP.HCM."
+  },
+  "sp-gom-my-nghe-mai-trang-3": {
+    "name": "Bộ bát đĩa men vẽ hoa vàng",
+    "cat": "Bát đĩa",
+    "price": 320000,
+    "isUnique": false,
+    "asset": "products/bat-dia-men-ve-hoa-vang",
+    "description": "Bát, đĩa, chén men trắng ngà vẽ hoa văn màu vàng nâu, bán theo bộ. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-gom-my-nghe-mai-trang-4": {
+    "name": "Phù điêu gốm sành",
+    "cat": "Đồ trang trí",
+    "price": 1800000,
+    "isUnique": true,
+    "asset": "products/phu-dieu-phu-lang",
+    "description": "Đồ gốm trang trí làm thủ công, mỗi chiếc có nét riêng. Ảnh minh họa: phù điêu gốm làng Phù Lãng (Bắc Ninh)."
+  },
+  "sp-gom-my-nghe-mai-trang-5": {
+    "name": "Chuông gió nón lá",
+    "cat": "Quà tặng",
+    "price": 180000,
+    "isUnique": false,
+    "asset": "products/chuong-gio-non-la",
+    "description": "Quà tặng gốm nhỏ gọn, phù hợp làm lưu niệm."
+  },
+  "sp-gom-my-nghe-mai-trang-6": {
+    "name": "Chân đèn thờ men lam",
+    "cat": "Đồ thờ",
+    "price": 2200000,
+    "isUnique": false,
+    "asset": "products/chan-den-tho-men-lam",
+    "description": "Đồ thờ gốm theo kiểu dáng truyền thống. Ảnh minh họa: hiện vật gốm Việt Nam tại Bảo tàng Mỹ thuật Việt Nam (Hà Nội)."
+  },
+  "sp-gom-co-hoang-hung-1": {
+    "name": "Lục bình men rạn đắp vàng",
+    "cat": "Bình – lọ",
+    "price": 2800000,
+    "isUnique": true,
+    "asset": "products/luc-binh-men-ran-dap-vang",
+    "batchCode": "VCRAFT-E6F7G8H9",
+    "description": "Lục bình men rạn ngà, vẽ chim và hoa lam, đắp nổi hoa văn vàng. Mỗi chiếc vẽ tay riêng. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-gom-co-hoang-hung-2": {
+    "name": "Ấm quai đồng men nâu",
+    "cat": "Ấm chén trà",
+    "price": 950000,
+    "isUnique": true,
+    "asset": "products/am-quai-dong-nguyen",
+    "description": "Đồ trà thủ công, thân mỏng, men phủ đều. Ảnh minh họa: hiện vật gốm Việt Nam tại Bảo tàng Mỹ thuật Việt Nam (Hà Nội)."
+  },
+  "sp-gom-co-hoang-hung-3": {
+    "name": "Đĩa sứ vẽ rồng phượng",
+    "cat": "Bát đĩa",
+    "price": 1200000,
+    "isUnique": false,
+    "asset": "products/dia-su-ve-rong-phuong",
+    "description": "Đĩa trang trí vẽ tay rồng, phượng và hoa lá, dùng bày tủ hoặc treo tường. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-gom-co-hoang-hung-4": {
+    "name": "Tượng đất nung Thanh Hà",
+    "cat": "Đồ trang trí",
+    "price": 450000,
+    "isUnique": false,
+    "asset": "products/tuong-dat-nung-thanh-ha",
+    "description": "Đồ gốm trang trí làm thủ công, mỗi chiếc có nét riêng. Ảnh minh họa: sản phẩm làng gốm Thanh Hà (Hội An)."
+  },
+  "sp-gom-co-hoang-hung-5": {
+    "name": "Mèo thần tài men vàng",
+    "cat": "Quà tặng",
+    "price": 350000,
+    "isUnique": false,
+    "asset": "products/meo-than-tai-men-vang",
+    "description": "Tượng mèo vẫy tay men vàng, vẽ chữ Lộc, hợp làm quà khai trương. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-gom-co-hoang-hung-6": {
+    "name": "Lư hương Bát Tràng",
+    "cat": "Đồ thờ",
+    "price": 1650000,
+    "isUnique": false,
+    "asset": "products/sp-gom-co-hoang-hung-6",
+    "description": "Đồ thờ gốm theo kiểu dáng truyền thống."
+  },
+  "sp-xuong-gom-bao-long-1": {
+    "name": "Hũ gốm muối dưa",
+    "cat": "Bình – lọ",
+    "price": 380000,
+    "isUnique": false,
+    "asset": "products/hu-gom-muoi-dua-1",
+    "description": "Bình lọ thủ công, tạo dáng và trang trí tại xưởng. Thuộc lô sản xuất có nhật ký truy xuất qua mã QR."
+  },
+  "sp-xuong-gom-bao-long-2": {
+    "name": "Bình điếu men lam vẽ hoa",
+    "cat": "Đồ trang trí",
+    "price": 780000,
+    "isUnique": false,
+    "asset": "products/binh-dieu-men-lam-ve-hoa",
+    "description": "Bình điếu dáng tròn, men trắng vẽ hoa lam, cần điếu bằng tre. Nay chủ yếu dùng để trưng bày. Ảnh minh họa: hiện vật gốm Việt Nam."
+  },
+  "sp-xuong-gom-bao-long-3": {
+    "name": "Chén tống men nâu",
+    "cat": "Ấm chén trà",
+    "price": 450000,
+    "isUnique": false,
+    "asset": "products/chen-tra-men-nau",
+    "description": "Chén uống trà nhỏ, men nâu trầm, bán theo khay 10 chiếc. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-xuong-gom-bao-long-4": {
+    "name": "Tượng chó đất nung men màu",
+    "cat": "Đồ trang trí",
+    "price": 680000,
+    "isUnique": false,
+    "asset": "products/tuong-cho-dat-nung",
+    "description": "Tượng chó và hươu đất nung vẽ màu, đặt sân vườn hoặc hiên nhà. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-xuong-gom-bao-long-5": {
+    "name": "Heo đất men màu",
+    "cat": "Quà tặng",
+    "price": 180000,
+    "isUnique": false,
+    "asset": "products/heo-dat-men-mau-mini",
+    "description": "Heo đất tiết kiệm men trắng, đỏ, vẽ tay hoa văn vui mắt. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-xuong-gom-bao-long-6": {
+    "name": "Đèn dầu sứ men lam",
+    "cat": "Đồ thờ",
+    "price": 550000,
+    "isUnique": false,
+    "asset": "products/den-dau-su-men-lam",
+    "description": "Đồ thờ gốm theo kiểu dáng truyền thống.",
+    "batchCode": "VCRAFT-J2K3L4M5"
+  },
+  "sp-gom-gia-toc-bich-hop-1": {
+    "name": "Bình vôi gốm",
+    "cat": "Bình – lọ",
+    "price": 1500000,
+    "isUnique": true,
+    "asset": "products/binh-voi-4",
+    "description": "Bình lọ thủ công, tạo dáng và trang trí tại xưởng."
+  },
+  "sp-gom-gia-toc-bich-hop-2": {
+    "name": "Bình vôi men xanh quai lá",
+    "cat": "Đồ trang trí",
+    "price": 850000,
+    "isUnique": false,
+    "asset": "products/binh-voi-men-xanh-quai-la",
+    "description": "Bình vôi đắp nổi quai lá, men xanh lục chảy tự nhiên trên nền men ngà. Ảnh minh họa: hiện vật gốm Việt Nam."
+  },
+  "sp-gom-gia-toc-bich-hop-3": {
+    "name": "Thố sứ men nâu có nắp",
+    "cat": "Bát đĩa",
+    "price": 650000,
+    "isUnique": false,
+    "asset": "products/tho-su-men-nau-co-nap",
+    "batchCode": "VCRAFT-P6Q7R8S9",
+    "description": "Thố sứ có nắp, men nâu khắc chìm, dùng chưng yến hoặc đựng thực phẩm khô. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-gom-gia-toc-bich-hop-4": {
+    "name": "Tượng ngỗng sứ trắng",
+    "cat": "Đồ trang trí",
+    "price": 450000,
+    "isUnique": false,
+    "asset": "products/tuong-ngong-su-trang",
+    "description": "Tượng ngỗng men trắng nhiều cỡ, bày sân vườn hoặc bậc thềm. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-gom-gia-toc-bich-hop-5": {
+    "name": "Bò sữa đất nung men màu",
+    "cat": "Quà tặng",
+    "price": 150000,
+    "isUnique": false,
+    "asset": "products/bo-sua-dat-nung-men-mau",
+    "description": "Tượng bò nhỏ men đỏ, vàng chấm đen, làm đồ chơi hoặc quà tặng. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-gom-gia-toc-bich-hop-6": {
+    "name": "Đỉnh hương men vẽ rồng",
+    "cat": "Đồ thờ",
+    "price": 2200000,
+    "isUnique": true,
+    "asset": "products/dinh-huong-men-ve-rong",
+    "description": "Đỉnh hương ba chân đắp rồng, men lam phối vàng, làm thủ công từng chiếc. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-gom-dieu-khac-tuan-dang-1": {
+    "name": "Vại gốm muối cà",
+    "cat": "Bình – lọ",
+    "price": 380000,
+    "isUnique": false,
+    "asset": "products/hu-gom-muoi-dua-2",
+    "description": "Bình lọ thủ công, tạo dáng và trang trí tại xưởng."
+  },
+  "sp-gom-dieu-khac-tuan-dang-2": {
+    "name": "Bình vôi men nâu vàng",
+    "cat": "Đồ trang trí",
+    "price": 950000,
+    "isUnique": false,
+    "asset": "products/binh-voi-men-nau-vang",
+    "description": "Bình vôi quai cao, men nâu vàng, đắp nổi dây leo quanh thân. Ảnh minh họa: hiện vật gốm Việt Nam."
+  },
+  "sp-gom-dieu-khac-tuan-dang-3": {
+    "name": "Chậu men lam vẽ rồng",
+    "cat": "Đồ trang trí",
+    "price": 320000,
+    "isUnique": false,
+    "asset": "products/chau-men-lam-ve-rong",
+    "description": "Chậu sứ miệng rộng vẽ rồng men lam, dùng trồng cây cảnh hoặc nuôi cá. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-gom-dieu-khac-tuan-dang-4": {
+    "name": "Lục bình men vàng chữ Đức",
+    "cat": "Bình – lọ",
+    "price": 1800000,
+    "isUnique": true,
+    "asset": "products/luc-binh-men-vang-chu-duc",
+    "description": "Lục bình cỡ lớn, men vàng vẽ lam, giữa thân viết chữ Đức. Mỗi chiếc vẽ tay riêng. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  },
+  "sp-gom-dieu-khac-tuan-dang-5": {
+    "name": "Tượng thiền sư Di Lặc men rạn",
+    "cat": "Đồ trang trí",
+    "price": 2400000,
+    "isUnique": false,
+    "asset": "products/tuong-thien-su-di-lac",
+    "batchCode": "VCRAFT-T2U3V4W5",
+    "description": "Tượng Di Lặc ngồi cười, phỏng theo mẫu gốm Bát Tràng thế kỷ 17–18, men rạn ngà. Ảnh minh họa: hiện vật tại Bảo tàng Lịch sử Quốc gia, Hà Nội."
+  },
+  "sp-gom-dieu-khac-tuan-dang-6": {
+    "name": "Bình men đắp nổi phượng",
+    "cat": "Đồ thờ",
+    "price": 3800000,
+    "isUnique": true,
+    "asset": "products/luc-binh-men-ve-phuong",
+    "description": "Bình cao đắp nổi chim phượng và hoa mẫu đơn, phủ men nhiều màu. Ảnh minh họa chụp tại cửa hàng gốm ở Bát Tràng."
+  }
+}

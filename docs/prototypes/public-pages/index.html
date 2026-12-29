@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vCraft · Triển lãm gốm Bát Tràng</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap">
+<link rel="stylesheet" href="./style.css">
+<header><a class="brand" href="#/">vCraft</a><span>Triển lãm số Bát Tràng</span>
+<nav aria-label="Điều hướng chính"><a href="#/">Trang chủ</a><a href="#/products">Tác phẩm</a><a href="#/artisans">Xưởng gốm</a><a href="#/map">Bản đồ</a></nav></header>
+<main>
+    <section id="mapwrap" aria-label="Vị trí các xưởng">
+        <div id="sketch"></div>
+        <div id="preview" hidden></div>
+        <div id="map" hidden></div><span id="note">Sơ đồ theo tọa độ mẫu</span>
+    </section>
+    <aside>
+        <section id="panel" aria-live="polite"></section>
+        <footer>Dữ liệu minh họa · <a href="../../../backend/prisma/seed-assets/CREDITS.md">Nguồn ảnh minh họa</a></footer>
+    </aside>
+</main>
+<script src="./data.js"></script>
+<script src="./wireframes.js"></script>
+<script src="./app.js"></script>
+
+</html>

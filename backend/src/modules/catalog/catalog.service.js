@@ -185,12 +185,13 @@ export async function listPublicProducts({ artisanId, categoryId, search, isUniq
  * #25 GET /products/me
  * Lấy toàn bộ sản phẩm của xưởng đang đăng nhập (kể cả sản phẩm đã ẩn) kèm đầy đủ trường sửa.
  * @param {number | undefined} artisanId
- * @param {{ page: number, limit: number }} pagination
+ * @param {{ page: number, limit: number, isActive?: boolean }} filters
  */
-export async function listMyProducts(artisanId, { page, limit }) {
+export async function listMyProducts(artisanId, { page, limit, isActive }) {
   assertOwner(Boolean(artisanId));
 
   const where = { artisanId };
+  if (isActive !== undefined) where.isActive = isActive;
   const skip = (page - 1) * limit;
 
   const [products, total] = await Promise.all([
